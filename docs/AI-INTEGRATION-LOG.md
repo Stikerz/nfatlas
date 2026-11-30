@@ -1551,7 +1551,6 @@ human_review:
   reviewer: S1408661 (Founder / EL)
   status: not-yet-reviewed
   comments: |
-<<<<<<< HEAD
     Four decisions in §5. Nothing proposed for build until they are made.
 notes: |
   THE FINDING THAT REFRAMED IT. Atlas has already decided its object
@@ -1746,7 +1745,6 @@ notes: |
   — hashing on upload is trivial while the endpoint is being written and
   awkward afterwards, and no backfill can hash images for draws that have
   already closed. Deciding late costs permanently unverifiable history.
-=======
     SPIKE on branch spike/prize-photography, not proposed for merge as-is.
     Adds a DB column, which is an AINE-AGENTS §6 gate before staging.
 notes: |
@@ -1794,7 +1792,6 @@ notes: |
 
   VERIFICATION: 52/52 mobile (50 -> 52), 268/268 backend, 5/5 admin;
   analyze, make lint, make typecheck all green.
->>>>>>> spike/prize-photography
 ---
 ```
 
@@ -2075,6 +2072,75 @@ notes: |
   VERIFICATION: 270/270 backend (268 -> 270), 5/5 admin, 58/58 mobile;
   make typecheck, make lint, ADR-002 gate green; demo_rehearsal.sh all 9
   steps green including admin login.
+### 2026-11-30 — REVIEW-005 + a CI gate on who may write user.status
+
+```yaml
+---
+ts: 2026-11-30T18:00:00Z
+agent: atlas-compliance-risk (Adaeze) + bmad-agent-architect (Winston)
+session: claude-code
+artefact:
+  - docs/compliance/reviews/REVIEW-005-password-set-takeover.md (new)
+  - backend/tools/check_status_writers.py (new)
+  - .github/workflows/ci.yaml (module-boundaries step)
+  - docs/adr/ADR-010 (amendment 2026-11-30)
+operation: reviewed + created + amended
+inputs:
+  - PR #26; REVIEW-002 Addendum B §B.2; REVIEW-004; ADR-010
+human_review:
+  reviewer: S1408661 (Founder / EL)
+  status: not-yet-reviewed
+notes: |
+  ADAEZE APPROVED THE FIX AND RECORDED HER OWN MISS, which she asked be
+  treated as the more useful half of the review.
+
+  REVIEW-002 Addendum B verified "we cannot reopen it" against: no
+  un-exclude route, no revoked_at column, no admin control. Every word of
+  that is still true, all three were built, three tests assert their
+  absence and they pass. A self-excluded account was reopened anyway, by an
+  unauthenticated stranger, through an endpoint belonging to registration.
+
+  Her stated flaw in method: she audited the FEATURE'S OWN SURFACE — "can
+  this control be deliberately reversed?" — and checked every door she had
+  designed. She never asked "what else in this system can write the field
+  this control depends on?" Different questions; only the second finds
+  this. A control is not safe because nothing is aimed at reversing it.
+
+  THE DEFENCE-IN-DEPTH PAID OFF FOR AN UNPREDICTED REASON. In REVIEW-002
+  §4.1 she commended keeping exclusion in its own table rather than
+  collapsing it into a status flag, on audit-integrity grounds. That choice
+  is why purchase stayed blocked (403 self_excluded) through the takeover
+  while login did not — issue_paid checks the self_exclusions TABLE, not
+  users.status. Generalised into ADR-010: compliance state belongs in its
+  own row as its own fact, not as a value in a column another module owns.
+  To be applied when Phase B lands.
+
+  NOTIFICATION OBLIGATIONS ASSESSED, NOT ASSUMED AWAY: none triggered. No
+  real users have ever existed, no unauthorised party accessed anything,
+  no production environment exists. She records that had this reached
+  production the assessment would be entirely different — account takeover
+  plus exposure of self-exclusion status, which indicates a person's
+  relationship with gambling harm and is plausibly NDPA special-category
+  data (counsel Q4).
+
+  THE GATE IS THE REAL REMEDIATION. check_status_writers.py names the two
+  modules permitted to write user.status — self_exclusion (sets 'closed')
+  and password_service (promotes pending_verification only) — and fails CI
+  on any third, routing the change to Compliance per AINE-AGENTS §6 in its
+  error message. Failure mode DEMONSTRATED, not assumed: a planted writer
+  in session_service failed naming file, line and expression. Wired into
+  the module-boundaries job beside the ADR-002 outbox gate.
+
+  Limit recorded in the tool itself: setattr(user, "status", ...) evades
+  it. It raises the cost of an accidental writer, not a determined one —
+  the right trade for a CI grep.
+
+  Adaeze: "the first control in this repo that routes a specific change to
+  me automatically rather than relying on someone remembering to ask."
+  Second mechanised check after test_phase_a_does_not_block_reregistration,
+  and the first guarding a CLASS of defect rather than a single claim.
+
+  VERIFICATION: 268/268 backend, 5/5 admin; ruff, mypy, both gates green.
 ---
 ```
 

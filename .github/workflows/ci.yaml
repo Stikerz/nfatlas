@@ -288,3 +288,11 @@ jobs:
         # checker records the ones deliberately left without a producer, with
         # a reason each. See docs/events.md §Producer inventory.
         run: python backend/tools/check_outbox_invariant.py
+      - name: user.status writers (ADR-010)
+        # Self-exclusion is permanent, so anything that can set a user's
+        # status back to 'active' can undo it. REVIEW-002 Addendum B
+        # verified there was no un-exclude ROUTE and no admin control —
+        # both true — but an unrelated endpoint flipped the flag as a side
+        # effect anyway. This names the sanctioned writers so a new one is
+        # a deliberate, compliance-reviewed act.
+        run: python backend/tools/check_status_writers.py
