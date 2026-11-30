@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../design/components/banner.dart';
+import '../../design/components/button.dart';
+import '../../design/components/input.dart';
+import '../../design/tokens/colours.dart';
+import '../../design/tokens/spacing.dart';
+import '../../design/tokens/typography.dart';
+import '../home/home_screen.dart';
+import 'identity_controller.dart';
+import 'register_screen.dart';
+
+/// Screen 1.0 — Sign in.
+///
+/// New screen, 2026-11-30, closing FINDING-001. `wireframes/01-register-otp-login.md`
+/// has "login" in its filename and references a sign-in screen in its link
+/// copy and back-navigation, but its flow diagram only ever drew
+/// 1.1 → 1.2 → 1.3 → 1.4. This is the screen that was assumed and never
+/// specified; see `wireframes/17-sign-in.md`.
+///
+/// Why it mattered: `session_ttl_hours = 8`. Without this screen a user who
+/// registered, entered a draw and came back the next day landed on *Create
+/// an account*, typed the email they had already registered, and got a 409.
+/// Their tickets, wallet and winner-claim were unreachable with no recovery
+/// path whatsoever.
+class SignInScreen extends ConsumerStatefulWidget {
+  const SignInScreen({super.key});
+
+  @override
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  String _email = '';
+  String _password = '';
+
+  bool get _canSubmit =>
+      IdentityController.emailWellFormed(_email) && _password.isNotEmpty;
+
+  Future<void> _submit() async {
+    final ok = await ref
+        .read(identityControllerProvider.notifier)
+        .submitSignIn(email: _email, password: _password);
+    if (!ok || !mounted) return;
+    await Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+      (_) => false,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(identityControllerProvider);
+
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AtlasSpace.s600),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: AtlasSpace.s600),
+              Text('Atlas', style: AtlasType.displayCard),
+              const SizedBox(height: AtlasSpace.s600),
+              Text('Welcome back', style: AtlasType.displaySection),
+              const SizedBox(height: AtlasSpace.s300),
+              Text(
+                'Sign in to see your tickets and the draws you have entered.',
+                style: AtlasType.bodyDefault
+                    .copyWith(color: AtlasColors.textSecondary),
+              ),
+              const SizedBox(height: AtlasSpace.s600),
+
+              if (state.error != null) ...[
+                AtlasBanner(
+                  variant: AtlasBannerVariant.danger,
+                  body: state.error!,
+                  onDismiss: () {},
+                ),
+                const SizedBox(height: AtlasSpace.s400),
+              ],
+
+              AtlasInput(
+                label: 'Email',
+                placeholder: 'you@domain.com',
+                autofillHint: AutofillHints.email,
+                onChanged: (v) => setState(() => _email = v),
+              ),
+              const SizedBox(height: AtlasSpace.s400),
+              AtlasInput(
+                label: 'Password',
+                variant: AtlasInputVariant.password,
+                placeholder: 'Your password',
+                autofillHint: AutofillHints.password,
+                onChanged: (v) => setState(() => _password = v),
+              ),
+
+              const SizedBox(height: AtlasSpace.s600),
+              AtlasButton(
+                label: state.busy ? 'Signing in…' : 'Sign in',
+                size: AtlasButtonSize.large,
+                width: AtlasButtonWidth.full,
+                loading: state.busy,
+                onPressed: _canSubmit && !state.busy ? _submit : null,
+              ),
+
+              const SizedBox(height: AtlasSpace.s500),
+              // Honest about the gap rather than offering a dead link.
+              // Password reset is not built (FINDING-001 §5.2); a "Forgot
+              // password?" link that goes nowhere would repeat the exact
+              // defect this screen exists to fix.
+              Center(
+                child: Text(
+                  'Forgotten your password? Contact support — we cannot '
+                  'reset it in the app yet.',
+                  textAlign: TextAlign.center,
+                  style: AtlasType.bodySmall
+                      .copyWith(color: AtlasColors.textSecondary),
+                ),
+              ),
+
+              const SizedBox(height: AtlasSpace.s600),
+              Center(
+                child: GestureDetector(
+                  onTap: () =>
+                      Navigator.of(context).pushReplacement<void, void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RegisterScreen(),
+                    ),
+                  ),
+                  child: Text.rich(
+                    TextSpan(
+                      style: AtlasType.bodySmall
+                          .copyWith(color: AtlasColors.textSecondary),
+                      children: const [
+                        TextSpan(text: 'New to Atlas? '),
+                        TextSpan(
+                          text: 'Create an account',
+                          style: TextStyle(
+                            color: AtlasColors.brandPrimary,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AtlasSpace.s800),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

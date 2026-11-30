@@ -8,7 +8,7 @@ import 'design/tokens/spacing.dart';
 import 'design/tokens/typography.dart';
 import 'features/home/home_screen.dart';
 import 'features/identity/identity_api.dart';
-import 'features/identity/register_screen.dart';
+import 'features/identity/sign_in_screen.dart';
 import 'services/session_storage.dart';
 
 void main() {
@@ -55,7 +55,11 @@ class _SplashRouterState extends ConsumerState<_SplashRouter> {
     final token = await storage.readToken();
     if (!mounted) return;
 
-    Widget destination = const RegisterScreen();
+    // FINDING-001: this was RegisterScreen. A user whose 8-hour session
+    // had lapsed was shown "Create an account", typed the email they had
+    // already registered, and got a 409 — with no way through. Returning
+    // users belong on sign-in; first-timers reach register from there.
+    Widget destination = const SignInScreen();
 
     if (token != null) {
       try {

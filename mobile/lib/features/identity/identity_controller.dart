@@ -146,6 +146,30 @@ class IdentityController extends StateNotifier<IdentityState> {
     }
   }
 
+  /// Sign an EXISTING user in. FINDING-001: until 2026-11-30 this did not
+  /// exist — `login` was reachable only as the last step of registration,
+  /// so a user whose 8-hour session lapsed was locked out of their account
+  /// permanently, including the winner-claim flow.
+  ///
+  /// Deliberately does NOT reuse `state.email`: a returning user has an
+  /// empty controller, and binding to shared registration state would make
+  /// the two flows interfere.
+  Future<bool> submitSignIn({
+    required String email,
+    required String password,
+  }) async {
+    state = state.copyWith(busy: true, clearError: true);
+    try {
+      final login = await _api.login(email: email.trim(), password: password);
+      await _storage.writeToken(login.accessToken);
+      state = state.copyWith(email: email.trim(), userId: login.userId, busy: false);
+      return true;
+    } on IdentityApiError catch (e) {
+      state = state.copyWith(busy: false, error: e.message);
+      return false;
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await _api.logout();

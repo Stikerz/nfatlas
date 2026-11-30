@@ -9,6 +9,7 @@ import '../../design/tokens/colours.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import 'identity_controller.dart';
+import 'sign_in_screen.dart';
 import 'otp_screen.dart';
 
 /// wf-01 Screen 1.1 — Register (email + phone + DOB + consent).
@@ -102,9 +103,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 onBlur: () {
                   final v = state.email;
                   setState(() {
-                    _emailError = v.isEmpty || IdentityController.emailWellFormed(v)
-                        ? ''
-                        : 'Check the email — it needs an @ and a domain.';
+                    _emailError =
+                        v.isEmpty || IdentityController.emailWellFormed(v)
+                            ? ''
+                            : 'Check the email — it needs an @ and a domain.';
                   });
                 },
               ),
@@ -120,8 +122,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   String err = '';
                   if (v.isNotEmpty && v.length < 14) {
                     err = 'Nigerian mobile numbers have 10 digits after +234.';
-                  } else if (v.length == 14 && !RegExp(r'^\+234[789]').hasMatch(v)) {
-                    err = 'Check the number — Nigerian mobiles start with 7, 8, or 9.';
+                  } else if (v.length == 14 &&
+                      !RegExp(r'^\+234[789]').hasMatch(v)) {
+                    err =
+                        'Check the number — Nigerian mobiles start with 7, 8, or 9.';
                   }
                   setState(() => _phoneError = err);
                 },
@@ -143,25 +147,38 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 size: AtlasButtonSize.large,
                 width: AtlasButtonWidth.full,
                 loading: state.busy,
-                onPressed: controller.canSubmitRegister && !state.busy ? _submit : null,
+                onPressed: controller.canSubmitRegister && !state.busy
+                    ? _submit
+                    : null,
               ),
               const SizedBox(height: AtlasSpace.s400),
               Center(
-                child: Text.rich(
-                  TextSpan(
-                    style: AtlasType.bodySmall
-                        .copyWith(color: AtlasColors.textSecondary),
-                    children: const [
-                      TextSpan(text: 'Already have an account? '),
-                      TextSpan(
-                        text: 'Sign in',
-                        style: TextStyle(
-                          color: AtlasColors.brandPrimary,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.underline,
+                // FINDING-001: this was a bare Text.rich with no tap
+                // handler — styled as a link, did nothing, and was the
+                // user's only visible route out of the register-409 trap.
+                child: GestureDetector(
+                  onTap: () =>
+                      Navigator.of(context).pushReplacement<void, void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SignInScreen(),
+                    ),
+                  ),
+                  child: Text.rich(
+                    TextSpan(
+                      style: AtlasType.bodySmall
+                          .copyWith(color: AtlasColors.textSecondary),
+                      children: const [
+                        TextSpan(text: 'Already have an account? '),
+                        TextSpan(
+                          text: 'Sign in',
+                          style: TextStyle(
+                            color: AtlasColors.brandPrimary,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -175,7 +192,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 }
 
 class _DobField extends StatelessWidget {
-  const _DobField({required this.dob, required this.onTap, required this.under18});
+  const _DobField({
+    required this.dob,
+    required this.onTap,
+    required this.under18,
+  });
 
   final DateTime? dob;
   final VoidCallback onTap;
@@ -183,13 +204,15 @@ class _DobField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatted = dob == null ? '' : DateFormat('dd / MM / yyyy').format(dob!);
+    final formatted =
+        dob == null ? '' : DateFormat('dd / MM / yyyy').format(dob!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'DATE OF BIRTH',
-          style: AtlasType.labelMicro.copyWith(color: AtlasColors.textSecondary),
+          style:
+              AtlasType.labelMicro.copyWith(color: AtlasColors.textSecondary),
         ),
         const SizedBox(height: AtlasSpace.s100),
         InkWell(
@@ -200,7 +223,9 @@ class _DobField extends StatelessWidget {
             decoration: BoxDecoration(
               color: AtlasColors.surfaceBase,
               border: Border.all(
-                color: under18 ? AtlasColors.stateDanger : AtlasColors.dividerHairline,
+                color: under18
+                    ? AtlasColors.stateDanger
+                    : AtlasColors.dividerHairline,
               ),
               borderRadius: BorderRadius.circular(4),
             ),
@@ -221,7 +246,8 @@ class _DobField extends StatelessWidget {
               ? 'You must be 18 or over to use Atlas. Contact us if there’s been a mistake.'
               : 'You must be 18 or over to use Atlas.',
           style: AtlasType.bodySmall.copyWith(
-            color: under18 ? AtlasColors.stateDanger : AtlasColors.textSecondary,
+            color:
+                under18 ? AtlasColors.stateDanger : AtlasColors.textSecondary,
           ),
         ),
       ],

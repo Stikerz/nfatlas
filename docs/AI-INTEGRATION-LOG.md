@@ -1945,6 +1945,73 @@ notes: |
 ---
 
 
+### 2026-11-30 — Consumer sign-in built; FINDING-001 closed
+
+```yaml
+---
+ts: 2026-11-30T12:00:00Z
+agent: bmad-agent-dev (Amelia) + bmad-agent-ux-designer (Sally)
+session: claude-code
+artefact:
+  - mobile/lib/features/identity/sign_in_screen.dart (new)
+  - mobile/lib/features/identity/identity_controller.dart (submitSignIn)
+  - mobile/lib/features/identity/register_screen.dart; mobile/lib/main.dart
+  - mobile/test/features/identity/sign_in_screen_test.dart (new, 5 tests)
+  - mobile/test/design/goldens/sign-in.png (new)
+  - _bmad-output/planning-artifacts/design/wireframes/17-sign-in.md (new)
+operation: created
+inputs:
+  - FINDING-001; PRD §3.2; wireframes/01-register-otp-login.md
+human_review:
+  reviewer: S1408661 (Founder / EL)
+  status: not-yet-reviewed
+notes: |
+  Closes FINDING-001. The backend never needed changing — POST
+  /api/v1/sessions worked all along. The entire gap was client-side.
+
+  THREE CHANGES, AND THE SMALLEST ONE MATTERS MOST. New SignInScreen and a
+  submitSignIn controller method are the obvious parts. The one that
+  actually unlocks people is a single line in main.dart: the splash
+  router's unauthenticated destination was RegisterScreen, so a lapsed
+  session landed on "Create an account", the user typed the email they had
+  already registered, and got a 409. It now lands on sign-in.
+
+  Also made the register screen's "Already have an account? Sign in" text
+  tappable. It had been styled as a navy link with no tap handler — the
+  user's only visible route out of the 409 trap, and it did nothing.
+
+  NO PASSWORD RESET, AND NO LINK PRETENDING OTHERWISE. Reset is not built
+  (FINDING-001 §5.2 recommends it in the same cut; it is not in this
+  slice). The conventional move is a "Forgot password?" link opening a
+  "coming soon" sheet. That is the EXACT defect this screen exists to fix —
+  wireframe 01's sign-in link was styled as a link and did nothing — so
+  repeating it one screen later, for a user who by definition cannot get
+  in, would be the worst possible place. The copy states the limit plainly
+  and a test asserts no "Forgot password?" string exists.
+
+  TESTS ASSERT THE JOURNEY, which is the lesson FINDING-001 drew out: the
+  W3 gate passed because it checked that session.created appeared in the
+  audit chain, which registration satisfies, rather than asking whether a
+  human could reach the journey. So the key test here is "a returning user
+  is NOT dead-ended on register" — it taps the link and asserts arrival.
+  Mutation-checked: setting that onTap back to null fails exactly that test
+  and nothing else.
+
+  Sally wrote wireframe 17 for the screen that wireframe 01 referenced
+  twice and never drew. Numbered 17 rather than renumbering 01, which would
+  break every reference to it; it is Screen 1.0 in the flow.
+
+  VERIFICATION: 58/58 mobile (52 -> 58), 268/268 backend, 5/5 admin;
+  analyze and make lint green. Golden added and inspected.
+
+  STILL OPEN: password reset. A user who forgets their password still has
+  no in-app recovery, and the sign-in copy says so rather than hiding it.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:
