@@ -30,6 +30,34 @@ class OTPPrerequisiteMissing(HTTPException):
         )
 
 
+class PasswordAlreadySet(HTTPException):
+    """This account already has a password. Registration sets it once; any
+    later change must go through a reset flow that proves identity."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "password_already_set",
+                "message": "This account already has a password.",
+            },
+        )
+
+
+class AccountClosedForPasswordSet(HTTPException):
+    """The account is permanently closed (ADR-010). Setting a password must
+    not become a route back in."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "account_closed",
+                "message": "This account has been closed and cannot be reopened.",
+            },
+        )
+
+
 class InvalidCredentials(HTTPException):
     def __init__(self) -> None:
         super().__init__(
@@ -61,9 +89,45 @@ async def set_password(
     user_id: uuid.UUID,
     plaintext: str,
 ) -> None:
+    """Set the password during REGISTRATION only. Not a reset.
+
+    SECURITY (2026-11-30). This endpoint is unauthenticated — it has to be,
+    because registration happens before a session exists — and its only
+    guard was "has this user ever verified a registration OTP". That is
+    permanently true once someone registers, so anyone holding a user_id
+    could set that account's password and sign in as them. Verified live:
+    HTTP 204, then a successful login as the victim.
+
+    It also set `status = "active"` unconditionally, which reactivated
+    self-excluded accounts and defeated ADR-010's irreversibility at the
+    login gate.
+
+    Three conditions close both:
+
+    1. Refuse if a password is already set. Registration sets it exactly
+       once; every later change belongs to a reset flow that proves
+       identity. This is the condition that closes the takeover, because
+       every registered account has a password.
+    2. Refuse for a self-excluded user. ADR-010 permits no reversal, and
+       this path must not become one.
+    3. Only promote `pending_verification`. Never resurrect `closed`.
+    """
     user = await session.get(User, user_id)
     if user is None:
         raise otp_service.UnknownUser()
+
+    if user.password_hash is not None:
+        raise PasswordAlreadySet()
+
+    # Imported inside the function on purpose. A module-level import here
+    # is a cycle: password_service -> self_exclusion -> session_service ->
+    # password_service. It passed the test suite (pytest happens to import
+    # in a benign order) and crashed `make bootstrap`, which the demo
+    # rehearsal caught. Keep it local.
+    from atlas.identity import self_exclusion
+
+    if await self_exclusion.is_excluded(session, user_id=user_id):
+        raise AccountClosedForPasswordSet()
 
     if not await otp_service.user_has_verified_otp(
         session, user_id=user_id, purpose="registration"
@@ -71,7 +135,8 @@ async def set_password(
         raise OTPPrerequisiteMissing()
 
     user.password_hash = hash_password(plaintext)
-    user.status = "active"
+    if user.status == "pending_verification":
+        user.status = "active"
     await session.flush()
 
     await audit.append(

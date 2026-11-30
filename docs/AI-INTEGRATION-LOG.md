@@ -2012,6 +2012,75 @@ notes: |
 ---
 
 
+### 2026-11-30 — SECURITY: account takeover via unauthenticated password-set
+
+```yaml
+---
+ts: 2026-11-30T15:00:00Z
+agent: bmad-agent-dev (Amelia)
+session: claude-code
+artefact:
+  - atlas.identity.password_service (set_password hardened)
+  - backend/tests/identity/test_self_exclusion.py (2 regression tests)
+operation: amended
+inputs:
+  - FINDING-001 follow-on work (password reset), which is how this surfaced
+  - docs/adr/ADR-010; docs/compliance/reviews/REVIEW-002, REVIEW-004
+human_review:
+  reviewer: Adaeze (ADR-010 irreversibility) + S1408661 (EL) — NOT YET DONE
+  status: not-yet-reviewed
+  comments: |
+    Security fix. Found while scoping password reset, not by a scan.
+notes: |
+  THE DEFECT. POST /api/v1/users/{user_id}/password had NO authentication —
+  it cannot have any, since registration precedes a session — and its only
+  guard was otp_service.user_has_verified_otp(purpose='registration').
+  That predicate is permanently true once someone registers. So anyone
+  holding a user_id could set that account's password and sign in as them.
+  The handler also set status = 'active' UNCONDITIONALLY, which resurrected
+  self-excluded accounts.
+
+  VERIFIED LIVE BEFORE FIXING, not inferred. Registered a user, self-excluded
+  them (status -> closed), then called the endpoint with no token: HTTP 204,
+  status flipped back to active, and a login with the attacker's chosen
+  password returned 201 with a session.
+
+  BLAST RADIUS, stated precisely. The hijacker gets the account: GET
+  /tickets/me and /users/me/wallet both returned 200. They do NOT get to
+  buy entries — purchase returned 403 self_excluded, because
+  ticket.service.issue_paid checks the self_exclusions TABLE rather than
+  users.status, and that row survives. The ADR-010 Phase A choice to check
+  the registry rather than the status flag is what limited this; worth
+  noting as defence-in-depth that actually paid off.
+
+  THE FIX, three conditions. (1) Refuse if password_hash is already set —
+  registration sets it exactly once, and this is the condition that closes
+  the takeover since every registered account has a password. (2) Refuse if
+  the user is self-excluded. (3) Only promote pending_verification; never
+  resurrect closed. Verified live afterwards: legitimate registration still
+  returns 204, the attack now returns 409 password_already_set, the
+  attacker cannot log in, and the real owner still can.
+
+  MY FIX THEN BROKE THE BOOTSTRAP, and the demo rehearsal caught it, not
+  the tests. Importing self_exclusion at module level created a cycle:
+  password_service -> self_exclusion -> session_service -> password_service.
+  pytest happens to import in a benign order so 270 tests stayed green,
+  while `make bootstrap` died with ImportError and the superadmin was never
+  created — which surfaced as "admin login failed" at rehearsal step 4.
+  Moved to a local import with the cycle documented at the call site.
+
+  That is the second time this week the rehearsal has caught something the
+  suite could not. It is worth keeping in CI, which it currently is not.
+
+  VERIFICATION: 270/270 backend (268 -> 270), 5/5 admin, 58/58 mobile;
+  make typecheck, make lint, ADR-002 gate green; demo_rehearsal.sh all 9
+  steps green including admin login.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:
