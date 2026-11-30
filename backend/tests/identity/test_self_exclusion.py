@@ -623,3 +623,86 @@ class TestPurchaseRouteEnforcement:
         ).scalars().all()
         assert intents == [], "excluded user must not reach a payment intent"
 
+
+
+class TestPasswordSetCannotHijackAnAccount:
+    """SECURITY regression, 2026-11-30.
+
+    `POST /api/v1/users/{id}/password` is unauthenticated — registration
+    happens before a session exists — and its only guard was "has this user
+    ever verified a registration OTP", which stays true forever. Anyone
+    holding a user_id could therefore set that account's password and sign
+    in as them, and because the handler set `status = 'active'`
+    unconditionally it also resurrected self-excluded accounts.
+
+    Reproduced live against a running stack before the fix: HTTP 204, the
+    status flipping closed -> active, and a successful login as the victim.
+    """
+
+    async def test_cannot_reset_a_password_that_is_already_set(
+        self,
+        client: AsyncClient,
+        _stub_mailhog: list[tuple[str, str, str]],
+    ) -> None:
+        user_id, email, _ = await _register_login(client, _stub_mailhog)
+
+        resp = await client.post(
+            f"/api/v1/users/{user_id}/password",
+            json={"password": "attacker chosen password 1"},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
+        assert resp.status_code == 409, resp.text
+        assert resp.json()["detail"]["code"] == "password_already_set"
+
+        # The original password still works; the attacker's does not.
+        hijack = await client.post(
+            "/api/v1/sessions",
+            json={"email": email, "password": "attacker chosen password 1"},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
+        assert hijack.status_code == 401, hijack.text
+
+        original = await client.post(
+            "/api/v1/sessions",
+            json={"email": email, "password": "correct horse battery staple"},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
+        assert original.status_code == 201, original.text
+
+    async def test_cannot_resurrect_a_self_excluded_account(
+        self,
+        client: AsyncClient,
+        db_session: AsyncSession,
+        _stub_mailhog: list[tuple[str, str, str]],
+    ) -> None:
+        user_id, email, token = await _register_login(client, _stub_mailhog)
+        code = await _mfa_code(client, user_id, _stub_mailhog)
+        await client.post(
+            "/api/v1/users/me/self-exclude",
+            json={"confirmation": "EXCLUDE", "otp_code": code},
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Idempotency-Key": str(uuid.uuid4()),
+            },
+        )
+
+        resp = await client.post(
+            f"/api/v1/users/{user_id}/password",
+            json={"password": "attacker chosen password 1"},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
+        assert resp.status_code in (403, 409), resp.text
+
+        # ADR-010: closure is irreversible. The status must not have moved.
+        await db_session.commit()
+        user = await db_session.get(User, user_id)
+        assert user is not None
+        await db_session.refresh(user)
+        assert user.status == "closed", "self-exclusion was reversed"
+
+        login = await client.post(
+            "/api/v1/sessions",
+            json={"email": email, "password": "attacker chosen password 1"},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
+        assert login.status_code == 401, login.text
