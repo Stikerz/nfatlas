@@ -119,3 +119,36 @@ Phase A stops a user who asks to stop. **It does not prevent that user registeri
 ### Base-decision invariants carried forward unchanged
 
 BVN never stored in plaintext; exclusion lookup precedes every KYC vendor call; **the pepper is never rotated** — rotation invalidates the registry.
+
+
+---
+
+## Amendment (2026-11-30) — invariant: who may write `users.status`
+
+**Proposed by:** 🏗️ Winston · **Requested by:** ⚖️ Adaeze (REVIEW-005) · **Approver:** S1408661 (EL)
+**Status of base decision and the 2026-11-24 amendment:** both unchanged.
+
+### Why
+
+"No reversal" was stated as a property of the *feature*: no un-exclude endpoint, no `revoked_at` column, no admin control. All three were built and all three held. A self-excluded account was reopened anyway, by an unauthenticated caller, through `password_service.set_password` — which set `status = "active"` unconditionally as part of registration.
+
+Nothing was aimed at reversing exclusion. A module that knew nothing about it flipped the flag it depends on.
+
+### Invariant added
+
+**Only these modules may assign `users.status`:**
+
+| Module | Permitted transition |
+|---|---|
+| `atlas.identity.self_exclusion` | → `closed`. Sole writer of exclusion |
+| `atlas.identity.password_service` | `pending_verification` → `active` only. Never `closed` |
+
+**Enforced in CI** by `backend/tools/check_status_writers.py`, in the `module-boundaries` job. A third writer fails the build naming file, line and expression. Adding one requires a Compliance & Risk review per `AINE-AGENTS.md §6` and an allowlist entry carrying its reason.
+
+Known limit, recorded rather than hidden: the check is AST-shaped and `setattr(user, "status", ...)` evades it. It raises the cost of an accidental writer, not a determined one.
+
+### Generalisation worth carrying forward
+
+Exclusion state lives in its own table (`self_exclusions`), and ticket purchase checks **that table** rather than `users.status`. That is why purchase stayed blocked through the takeover while login did not.
+
+**Compliance state belongs in its own row, as its own fact — not as a value in a column another module owns.** Apply this when Phase B lands: the BVN-keyed block must not depend on a field anything else can write.
