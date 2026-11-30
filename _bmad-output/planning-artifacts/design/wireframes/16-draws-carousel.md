@@ -81,7 +81,11 @@ card treatment rather than restoring the border.
 
 ### 4.1 There is no prize photography — and the carousel makes that worse
 
-> **SPIKED AND EVALUATED 2026-11-27.** Built on `spike/prize-photography`
+> **SPIKED AND EVALUATED 2026-11-27; reverted from `main` 2026-11-30.** The
+> evaluation below stands — it is why photography is worth building. The code
+> briefly reached `main` by accident via PR #23 and was removed by migration
+> `0014`; it lives on `spike/prize-photography` until the upload-and-hosting
+> design in `prize-photography-scope.md` §4 lands. Built on `spike/prize-photography`
 > and driven on an iOS simulator against the live backend with free
 > Lorem Picsum images (picsum.photos — sources from Unsplash, free to
 > use). **It works, and it is transformative.** The card goes from about a

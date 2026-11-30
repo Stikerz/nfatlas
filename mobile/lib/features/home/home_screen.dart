@@ -460,12 +460,6 @@ class _DrawCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // tone-doc Anchor 1: "prize photography dominates the fold".
-            // Full-bleed to the card edges, not an inset thumbnail — an
-            // inset image reads as a product listing, which is the
-            // e-commerce register the tone doc rejects.
-            if (draw.prizeImageUrl != null)
-              _PrizeImage(url: draw.prizeImageUrl!),
             Padding(
               padding: const EdgeInsets.all(AtlasSpace.s500),
               child: Column(
@@ -579,44 +573,6 @@ class _TicketRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Full-bleed prize photograph at the head of a draw card.
-///
-/// SPIKE (2026-11-27): remote images loaded straight from the URL the
-/// operator supplied. Three states matter and all three are handled,
-/// because a card showing a grey void on a slow Lagos connection is worse
-/// than one that never promised a photograph:
-///
-///  - loading -> a calm block at the final height, so the card does not
-///               jump when the image arrives
-///  - error   -> collapses to nothing; the text-only card IS the
-///               fallback, not a broken-image glyph
-///  - loaded  -> cover-fit at 16:10
-///
-/// Production needs an operator upload flow and hosting we control. A bare
-/// URL column trusts whatever is pasted into it, and a third-party host
-/// going down takes the prize imagery with it.
-class _PrizeImage extends StatelessWidget {
-  const _PrizeImage({required this.url});
-
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 10,
-      child: Image.network(
-        url,
-        fit: BoxFit.cover,
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-          return Container(color: AtlasColors.surfaceSubtle);
-        },
-        errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-      ),
     );
   }
 }

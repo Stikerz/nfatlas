@@ -2141,6 +2141,63 @@ notes: |
   and the first guarding a CLASS of defect rather than a single claim.
 
   VERIFICATION: 268/268 backend, 5/5 admin; ruff, mypy, both gates green.
+### 2026-11-30 — Prize-photography spike reverted from main
+
+```yaml
+---
+ts: 2026-11-30T16:30:00Z
+agent: bmad-agent-dev (Amelia), on 🏗️ Winston's recommendation
+session: claude-code
+artefact:
+  - backend/migrations/versions/20261130_0900_0014_drop_prize_image.py (new)
+  - atlas.draw.{models,schemas,routes,service}
+  - mobile/lib/features/{draws/draws_api,home/home_screen}.dart
+  - mobile/test/features/draws/draw_carousel_test.dart
+  - docs/VISUAL-WALKTHROUGH.md; design/wireframes/16-draws-carousel.md
+operation: amended
+inputs:
+  - prize-photography-scope.md §1.2; AINE-AGENTS §6 (schema migration gate)
+human_review:
+  reviewer: S1408661 (Founder / EL) — approved the recommendation
+  status: approved
+notes: |
+  MY MISTAKE, CORRECTED. The spike reached main by accident. To capture the
+  walkthrough I merged spike/prize-photography into docs/walkthrough-refresh
+  so the simulator would show photography, and PR #23 carried it in —
+  commit 49ef38c. Three things were wrong with that: Winston had explicitly
+  recommended against shipping the URL column; it is a schema migration,
+  which is an AINE-AGENTS §6 EL gate never given for main; and PR #23's own
+  description plus the committed VISUAL-WALKTHROUGH both asserted "the
+  photography is not on main", which my merge made false.
+
+  WHAT WAS REMOVED: prize_image_url from the Draw model, schemas, routes and
+  service; prizeImageUrl from the mobile model; the _PrizeImage widget and
+  its call site; the two prize-image widget tests. The carousel itself
+  (PR #20) is untouched — only the photography plumbing went.
+
+  DROPPED, NOT DELETED. Migration 0014 drops the column rather than removing
+  0013 from the chain, so a database that already applied 0013 converges
+  with one that never did; the chain stays linear and valid either way. No
+  data concern — no environment outside a developer laptop ever held a row
+  with that column set.
+
+  THE WORK IS NOT LOST. spike/prize-photography keeps the implementation,
+  wireframe 16 §4.1 keeps the evaluation that proved the treatment is worth
+  having, and AMEND-004 keeps the integrity design (hash on upload, commit
+  with the prize copy). Photography returns when the upload-and-hosting
+  design in prize-photography-scope.md §4 lands.
+
+  DOCUMENTS CORRECTED RATHER THAN QUIETLY RESTORED. The walkthrough's "not
+  on main" paragraph became true again on revert, but I added a note saying
+  it was briefly false and why. Silently restoring a claim that had been
+  wrong would be the same defect this project keeps catching, committed by
+  the person cataloguing it.
+
+  VERIFICATION: 268/268 backend, 56/56 mobile (58 -> 56, the two
+  prize-image tests went with the feature), 5/5 admin; make lint, make
+  typecheck, ADR-002 gate green; demo_rehearsal.sh all 9 steps green.
+  Confirmed live: the column is absent from information_schema and
+  GET /api/v1/draws no longer returns the key.
 ---
 ```
 
