@@ -1869,6 +1869,82 @@ notes: |
 ---
 
 
+### 2026-11-30 — FINDING-001: the consumer app has no sign-in
+
+```yaml
+---
+ts: 2026-11-30T10:00:00Z
+agent: bmad-agent-pm (John)
+session: claude-code
+artefact:
+  - _bmad-output/planning-artifacts/findings/FINDING-001-no-consumer-sign-in.md (new)
+operation: created
+inputs:
+  - PRD.md §3.2; design/wireframes/01-register-otp-login.md
+  - implementation-artifacts/week-3-build-plan.md §Demoable, §410
+  - mobile/lib/features/identity/identity_controller.dart
+human_review:
+  reviewer: S1408661 (Founder / EL)
+  status: not-yet-reviewed
+  comments: |
+    Four decisions in §5. My position: V1 launch blocker, do it next.
+notes: |
+  Surfaced by Amelia on 2026-11-27 while trying to record a sign-in for
+  the visual walkthrough. There was nothing to record.
+
+  WHAT IS MISSING. identityApi.login is called in exactly one place —
+  identity_controller.submitPassword, the last step of registration. The
+  "Already have an account? Sign in" text has no tap handler. There is no
+  sign-in screen and no route to one. The BACKEND IS FINE: POST
+  /api/v1/sessions works and is exercised by every script in the repo. The
+  gap is entirely in the mobile client.
+
+  WHY IT BLOCKS LAUNCH. session_ttl_hours = 8. A user registers, buys an
+  entry, closes the app, and eight hours later can never get back in — not
+  via support, not by reinstalling. They lose access to their tickets,
+  wallet balance, the draw they paid for, and the winner-claim flow. There
+  is no password reset either. Worst case stated plainly: someone enters,
+  wins, and cannot log in to claim — Atlas holds their money and owes them
+  a car.
+
+  BUILD GAP, NOT SCOPE GAP — and the distinction matters because this
+  project has had both this month. Prize photography was never written
+  down. Sign-in WAS: PRD §3.2 specifies "Login: email/phone + password",
+  and wireframe 01 has LOGIN IN ITS FILENAME, specs the "Sign in" inline
+  navy link, and describes back-navigation "to sign in". But its flow
+  diagram runs 1.1 -> 1.2 -> 1.3 -> 1.4 (register, OTP, password, welcome)
+  with no login screen anywhere. The wireframe assumed a screen upstream of
+  registration that it never drew. The link then shipped non-tappable,
+  which is a wireframe deviation in itself.
+
+  HOW IT PASSED THE GATE — the part worth learning from. Two things. The
+  W3 demoable outcome only ever promised "Flutter app that walks full
+  REGISTER flow on sim" plus OPERATOR login for admin; consumer sign-in
+  appears in no build plan in any week. And the W3 acceptance check
+  measured the AUDIT TRAIL rather than the journey: "a fresh
+  register-through-login flow returns >= 5 chained rows (… + session.created)".
+  Registration ends by calling login, so session.created appeared, the
+  check passed, and the capability never existed.
+
+  The generalisable lesson: an acceptance criterion asserting an EVENT WAS
+  EMITTED passes whether or not a user can reach the journey. The W3 gate
+  proved the backend could create a session. It never asked whether a human
+  could. Same family as the four defects Adaeze catalogued — true on paper,
+  never true in the product — but arrived by a different route: not
+  overclaiming copy, a gate measuring the wrong thing.
+
+  RECOMMENDATION: front of the next build slice, with password reset in the
+  same cut — shipping sign-in alone just moves the dead end one step later,
+  and the OTP machinery for reset already exists. Notably this is client
+  work against a working backend: it does NOT depend on the platform
+  choice, object storage or Phase 0, so unlike almost everything else
+  queued it can proceed while counsel is engaged.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:
