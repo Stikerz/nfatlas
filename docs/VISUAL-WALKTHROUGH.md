@@ -168,7 +168,14 @@ as a gap, not worked around.**
 **The photography is not on `main`.** `prize_image_url` and the full-bleed card
 treatment live on `spike/prize-photography`, which is deliberately unmerged —
 it adds a database column, and a bare URL column trusts whatever an operator
-pastes into it. See `planning-artifacts/prize-photography-scope.md`. On `main`
+pastes into it.
+
+> It was briefly on `main` by accident: the spike branch was merged into
+> `docs/walkthrough-refresh` to produce these captures, and PR #23 carried it
+> in. Reverted 2026-11-30 (migration `0014`), which made this paragraph true
+> again. Recorded because a document asserting something untrue is the exact
+> defect this project keeps finding, and quietly restoring the claim would be
+> poor form. See `planning-artifacts/prize-photography-scope.md`. On `main`
 today these cards render the text-only fallback. The images themselves are
 Lorem Picsum placeholders standing in for real prize photography; they prove
 the *treatment*, not content fit.
