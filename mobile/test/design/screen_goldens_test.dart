@@ -25,6 +25,7 @@ import 'package:atlas_mobile/features/identity/identity_controller.dart';
 import 'package:atlas_mobile/features/identity/otp_screen.dart';
 import 'package:atlas_mobile/features/identity/password_screen.dart';
 import 'package:atlas_mobile/features/identity/register_screen.dart';
+import 'package:atlas_mobile/features/identity/sign_in_screen.dart';
 import 'package:atlas_mobile/features/identity/welcome_screen.dart';
 import 'package:atlas_mobile/features/tickets/entry_purchase_screen.dart';
 import 'package:atlas_mobile/features/winners/winner_claim_screen.dart';
@@ -260,6 +261,7 @@ void main() {
   });
 
   final screens = <String, Widget Function()>{
+    'sign-in': () => const SignInScreen(),
     'register': () => const RegisterScreen(),
     'otp': () => const OtpScreen(),
     'password': () => const PasswordScreen(),
