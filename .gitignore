@@ -80,3 +80,13 @@ tmp/
 
 # pnpm content-addressable store (created by a local store-dir setting)
 admin/.pnpm-store/
+
+# Screen recordings of the demo walkthrough. The curated PNGs beside them
+# ARE committed; the videos are 1-8MB each and regenerate from
+# `mobile/integration_test/demo_walkthrough_test.dart`.
+_bmad-output/demo/*.mp4
+_bmad-output/demo/*.webm
+_bmad-output/demo/frames/
+
+# The built demo APK (~52MB). Rebuild with `make demo-apk`.
+_bmad-output/demo/*.apk

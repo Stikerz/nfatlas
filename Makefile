@@ -1,4 +1,4 @@
-.PHONY: help setup dev test lint typecheck demo-reset demo-seed demo-close-reveal bootstrap clean
+.PHONY: help setup dev test lint typecheck demo-reset demo-seed demo-close-reveal demo-apk bootstrap clean
 
 help:
 	@echo "Atlas V0.5 — dev commands"
@@ -11,6 +11,7 @@ help:
 	@echo "  make demo-reset    Wipe DB volume and reseed identity slice"
 	@echo "  make demo-seed     Populate one active draw + 10 skill questions"
 	@echo "  make demo-close-reveal  Close + reveal the seeded draw for the demo pitch"
+	@echo "  make demo-apk      Build the stakeholder demo APK (no backend needed)"
 	@echo "  make bootstrap     Create the seeded superadmin (Adaobi Ibe)"
 	@echo "  make clean         Stop stack, remove volumes"
 
@@ -70,6 +71,12 @@ demo-seed:
 demo-close-reveal:
 	@echo "→ closing + revealing the seeded demo draw"
 	docker compose run --rm backend python /infrastructure/scripts/demo_close_reveal.py
+
+demo-apk:
+	@echo "→ building the demo APK — canned data, no backend, no payments"
+	cd mobile && flutter build apk --release --dart-define=ATLAS_DEMO_MODE=true
+	@echo "→ APK: mobile/build/app/outputs/flutter-apk/app-release.apk"
+	@echo "→ install guide for a non-technical reader: docs/DEMO-BUILD.md"
 
 bootstrap:
 	docker compose run --rm backend python /infrastructure/scripts/bootstrap_superadmin.py

@@ -2285,6 +2285,93 @@ notes: |
 ---
 
 
+### 2026-12-01 — demo build: Atlas on a phone with no backend
+
+```yaml
+---
+ts: 2026-12-01T11:00:00Z
+agent: bmad-agent-dev (Amelia) with bmad-tea (Murat) + atlas-devsecops (Tobi)
+session: claude-code
+artefact:
+  - mobile/lib/services/demo_backend.dart (new)
+  - mobile/lib/services/api_client.dart
+  - mobile/lib/main.dart
+  - mobile/lib/features/identity/sign_in_screen.dart
+  - mobile/android/app/src/main/AndroidManifest.xml
+  - mobile/test/demo_mode_test.dart (new)
+  - mobile/integration_test/demo_walkthrough_test.dart (new)
+  - mobile/integration_test/walkthrough_test.dart (deleted)
+  - mobile/test_driver/integration_test.dart (new)
+  - docs/DEMO-BUILD.md (new)
+  - _bmad-output/demo/*.png (new), _bmad-output/demo/README.md (new)
+  - Makefile, .gitignore, bee.md
+operation: created + modified
+inputs:
+  - bee.md §2, §3.1, §3.3, §4 — nothing in §4 is provisioned before counsel
+  - ADR-008 (Paystack-only V1); FINDING-001 (sign-in)
+human_review:
+  reviewer: S1408661 (Founder / EL)
+  status: not-yet-reviewed
+notes: |
+  Bee asked to install Atlas on an Android phone and sign in. There is no
+  staging environment and, per bee.md §2, nothing in the infrastructure
+  list should be paid for until the lawyers report. So rather than
+  pre-empting the hosting decision for one stakeholder, the APK carries
+  its own data.
+
+  SEAM AT THE WIRE, NOT AT THE REPOSITORY. The cheap version would have
+  been overriding drawsApiProvider / identityApiProvider with fakes. That
+  skips JSON parsing, both interceptors, status handling and error
+  shapes — so the stakeholder would be shown a different app from the one
+  we ship. A dio HttpClientAdapter instead means every line above the
+  socket is production code. The integration test drives that same build.
+
+  THE FLAG IS COMPILE-TIME AND THAT IS THE WHOLE SAFETY ARGUMENT.
+  `kDemoMode` is `bool.fromEnvironment`, a const, so a build without the
+  --dart-define has the fake backend tree-shaken out rather than merely
+  disabled. VERIFIED, not assumed: libapp.so extracted from both APKs and
+  searched in UTF-8 and UTF-16 (Dart stores any string containing a
+  non-ASCII character as two-byte, which an ASCII-only grep silently
+  misses). Demo strings 0 in a normal build, real app strings still 1.
+  `demo_mode_test.dart` fails if the default is ever flipped.
+
+  WHAT IT REFUSES TO FAKE is the considered part. Payment, registration
+  and account closure each return 503 with a readable reason instead of a
+  fabricated success. Faking a completed purchase would assert the single
+  least-established thing about the business — bee.md §3.1 says Paystack
+  may decline the category outright. Every screen also carries an
+  undismissable DEMO ribbon, so a screenshot forwarded onward carries it
+  too.
+
+  LATENT BUG FOUND BY DOING THIS. Flutter's template declares
+  INTERNET only in the debug and profile manifests, which are not merged
+  into a release build, so the first real release APK could not have
+  reached the backend at all — SocketException on device, no local repro,
+  because `flutter run` is a debug build. Invisible to the demo build
+  itself, which never opens a socket. Added to the main manifest.
+
+  MUTATION-TESTED rather than trusted: defaulting kDemoMode to true fails
+  exactly the guard test; serving draws out of close_time order fails
+  exactly the ordering test, which exists because the carousel labels
+  them "Closing soonest first".
+
+  REPLACED walkthrough_test.dart, which could no longer run — it expected
+  prize photography (reverted with migration 0014) and a main.dart
+  hand-edited to open on HomeScreen. Needing the app modified before it
+  could be driven is part of why the missing sign-in screen went
+  unnoticed; the new harness starts at main() with nothing edited.
+
+  NOT DONE, AND NAMED AS SUCH: this is not a staging environment. It
+  proves nothing about the backend, about latency from Lagos, or about
+  whether the app can be published. docs/DEMO-BUILD.md says so in a
+  section of its own, because a working app on a phone is persuasive out
+  of proportion to what it proves.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:

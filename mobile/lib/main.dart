@@ -9,6 +9,7 @@ import 'design/tokens/typography.dart';
 import 'features/home/home_screen.dart';
 import 'features/identity/identity_api.dart';
 import 'features/identity/sign_in_screen.dart';
+import 'services/demo_backend.dart';
 import 'services/session_storage.dart';
 
 void main() {
@@ -29,13 +30,29 @@ class AtlasApp extends StatelessWidget {
       title: 'Atlas',
       debugShowCheckedModeBanner: false,
       theme: atlasTheme(),
+      // A corner ribbon on every screen of a demo build. Not decoration:
+      // the demo answers from canned data held inside the APK, and anyone
+      // who is shown it — or shown a screenshot of it — has to be able to
+      // tell that apart from the real product without being told. Costs
+      // no layout and cannot be dismissed.
+      builder: (context, child) {
+        if (!kDemoMode || child == null) {
+          return child ?? const SizedBox.shrink();
+        }
+        return Banner(
+          message: 'DEMO',
+          location: BannerLocation.topEnd,
+          color: AtlasColors.brandPrimary,
+          child: child,
+        );
+      },
       home: const _SplashRouter(),
     );
   }
 }
 
 /// Boot check: if a session token is present and /sessions/current returns
-/// 200, land in Home; otherwise land in Register.
+/// 200, land in Home; otherwise land in Sign in.
 class _SplashRouter extends ConsumerStatefulWidget {
   const _SplashRouter();
 
@@ -71,7 +88,7 @@ class _SplashRouterState extends ConsumerState<_SplashRouter> {
           await storage.clear();
         }
       } catch (_) {
-        // Offline / server down / any error — fail forward into register.
+        // Offline / server down / any error — fail forward into sign-in.
       }
     }
 

@@ -208,6 +208,8 @@ A reasonable person arriving fresh would assume we need far more infrastructure 
 
 None of this is Bee's workstream, but it will arrive as an unpleasant surprise otherwise. Atlas is further from launch than a procurement list alone would suggest:
 
+> **You can still put Atlas on your Android phone today.** There is a demo build with sample data baked into it — no server needed, nothing to connect to. See [`docs/DEMO-BUILD.md`](docs/DEMO-BUILD.md) for how to install it and, just as importantly, what it does and does not prove.
+
 - **There is no live environment, and no way to deploy to one.** The automated build checks the code and stops there.
 - **Identity checking is entirely unbuilt.** The design exists; no code does. One consequence: we can stop someone who has asked to be barred from logging back in, but we cannot yet stop them simply registering again under a new email.
 - **There is no password reset.** A customer who forgets their password currently has no way back into their account from inside the app.
