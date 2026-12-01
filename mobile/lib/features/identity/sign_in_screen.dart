@@ -7,6 +7,7 @@ import '../../design/components/input.dart';
 import '../../design/tokens/colours.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
+import '../../services/demo_backend.dart';
 import '../home/home_screen.dart';
 import 'identity_controller.dart';
 import 'register_screen.dart';
@@ -32,8 +33,12 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  String _email = '';
-  String _password = '';
+  // Pre-filled in a demo build so whoever is handed the APK can get in
+  // without being sent the credentials separately — and so they are
+  // visible on screen rather than remembered. Empty in every other build:
+  // `kDemoMode` is a compile-time const.
+  String _email = kDemoMode ? demoEmail : '';
+  String _password = kDemoMode ? demoPassword : '';
 
   bool get _canSubmit =>
       IdentityController.emailWellFormed(_email) && _password.isNotEmpty;
@@ -81,8 +86,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 const SizedBox(height: AtlasSpace.s400),
               ],
 
+              if (kDemoMode) ...[
+                const _DemoCredentialsNote(),
+                const SizedBox(height: AtlasSpace.s400),
+              ],
+
               AtlasInput(
                 label: 'Email',
+                value: _email,
                 placeholder: 'you@domain.com',
                 autofillHint: AutofillHints.email,
                 onChanged: (v) => setState(() => _email = v),
@@ -90,6 +101,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: AtlasSpace.s400),
               AtlasInput(
                 label: 'Password',
+                value: _password,
                 variant: AtlasInputVariant.password,
                 placeholder: 'Your password',
                 autofillHint: AutofillHints.password,
@@ -152,6 +164,50 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown only in a demo build. Says what the build is before the reader
+/// forms the wrong impression of it — that the data is invented, and that
+/// the two things a stakeholder is most likely to try (paying for an
+/// entry, creating an account) are deliberately switched off rather than
+/// broken.
+class _DemoCredentialsNote extends StatelessWidget {
+  const _DemoCredentialsNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AtlasSpace.s400),
+      decoration: BoxDecoration(
+        color: AtlasColors.brandAccent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(AtlasSpace.s200),
+        border: Border.all(color: AtlasColors.dividerHairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Demo build', style: AtlasType.bodyEmphasis),
+          const SizedBox(height: AtlasSpace.s200),
+          Text(
+            'Filled in below with the demo account. The draws, tickets and '
+            'balance are sample data held inside this app — there is no '
+            'server. Paying for an entry and creating an account are '
+            'switched off.',
+            style: AtlasType.bodySmall
+                .copyWith(color: AtlasColors.textSecondary),
+          ),
+          const SizedBox(height: AtlasSpace.s300),
+          Text(
+            '$demoEmail / $demoPassword',
+            style: AtlasType.bodyMono.copyWith(
+              fontSize: 12,
+              color: AtlasColors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

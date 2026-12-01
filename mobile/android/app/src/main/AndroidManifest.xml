@@ -1,4 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Flutter's template declares INTERNET only in the debug and profile
+         manifests, which are not merged into a release build. Without this
+         line a release APK cannot reach the backend at all: every request
+         fails with SocketException, on a device, with no local repro —
+         `flutter run` is a debug build and works fine.
+
+         Found 2026-12-01 while producing the first release APK. The demo
+         build would not have caught it, because demo mode answers from
+         canned data and never opens a socket. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="Atlas Mobile"
         android:name="${applicationName}"

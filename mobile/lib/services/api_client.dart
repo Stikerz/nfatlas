@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'demo_backend.dart';
 import 'session_storage.dart';
 
 /// Base URL for the Atlas backend as reachable from the device/simulator.
@@ -85,6 +86,17 @@ Dio buildDio({
   );
   dio.interceptors.add(IdempotencyKeyInterceptor());
   dio.interceptors.add(BearerTokenInterceptor(storage));
+
+  // Demo builds answer from canned data instead of the network. The swap
+  // is at the adapter, below both interceptors, so everything above the
+  // socket — headers, parsing, status handling, error shapes — is the
+  // same code the real app runs. `kDemoMode` is a compile-time const, so
+  // this branch and the fake data behind it are tree-shaken out of a
+  // normal build entirely.
+  if (kDemoMode) {
+    dio.httpClientAdapter = DemoBackendAdapter();
+  }
+
   return dio;
 }
 
