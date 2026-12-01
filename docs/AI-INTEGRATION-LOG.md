@@ -2204,6 +2204,76 @@ notes: |
 ---
 
 
+### 2026-12-01 — bee.md: go-live accounts, vendors and approvals
+
+```yaml
+---
+ts: 2026-12-01T10:00:00Z
+agent: atlas-devsecops (Tobi) + bmad-agent-pm (John) + atlas-compliance-risk (Adaeze)
+session: claude-code
+artefact:
+  - bee.md (new, repo root)
+operation: created
+inputs:
+  - ADR-001 §Decision + §V0.5 amendment; ADR-006 §Entropy; ADR-007; ADR-008;
+    ADR-011; ADR-012
+  - research/nigerian-draw-classification-research-2026-11-23.md §7
+  - legal/counsel-engagement-brief.md; prize-photography-scope.md
+  - delivery-framework.md §10 launch checklist; PRD §2
+human_review:
+  reviewer: Bee (new stakeholder) + S1408661 (Founder / EL)
+  status: not-yet-reviewed
+notes: |
+  Written for a new stakeholder taking ownership of procurement and
+  go-live infrastructure. Grounded entirely in decisions already recorded
+  in the repo rather than a generic launch checklist.
+
+  THE STRUCTURE IS THE POINT. Items are ordered by what BLOCKS what, not by
+  category, because at least four of them are gated on the gaming licence
+  rather than merely improved by it: Paystack (its merchant terms prohibit
+  "any other activity with an entry fee and a prize … games of skill
+  (whether or not it is legally defined as a lottery) and sweepstakes"
+  without prior approval), Apple 5.3.4, Google Play's Real-Money Gambling
+  policy, and any public marketing spend — the last because advertising an
+  unlicensed scheme may itself be an offence under the Lagos regime.
+
+  SINGLE POINT OF FAILURE NAMED: V1 ships Paystack only, and Atlas is
+  mobile-only with consumer web cut. If Paystack declines the category
+  there is no rail; if both stores decline there is no consumer surface,
+  and the PWA fallback is unbuilt. Recommended approaching Paystack
+  compliance BEFORE the licence purchase, since that conversation is free
+  and the answer is not.
+
+  COST FRAMED HONESTLY. Infrastructure is ~$2.5–6k/year. The licence is
+  reported at ₦250–400m year one. Said plainly that the licence is not one
+  line item among many but roughly two orders of magnitude larger than
+  everything else combined, and that the figures are unverified desk
+  research which counsel should confirm or replace.
+
+  CARRIED FORWARD FROM EXISTING DECISIONS rather than re-litigated: the
+  two-bucket storage split (prize images are public and CDN-cacheable; KYC
+  documents are a face and an ID under strict access — one policy gets one
+  of them wrong, and the expensive direction is making KYC public); the
+  platform-selection criteria that actually differ (Lagos latency against
+  the 90-second cold-start gate, secret-manager quality given the BVN
+  pepper can never be rotated, Postgres PITR given a hash-chained audit
+  log, and whether the provider will host this business at all).
+
+  §5 LISTS WHAT NOT TO BUY, because a new stakeholder's likeliest error is
+  over-provisioning: no Kubernetes (ADR-001), no Prometheus/Grafana/Loki or
+  trace collector (ADR-011 cuts them explicitly), no Vault (ADR-012), no
+  push notifications (PRD §2 cuts them), no consumer web hosting.
+
+  §8 LISTS WHAT IS NOT READY regardless of procurement — no production
+  environment or deploy pipeline, KYC entirely unbuilt, no password reset,
+  no refund path, email and SMS still Mailhog — so these reach Bee as
+  context rather than as surprises.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:
