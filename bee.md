@@ -1,189 +1,249 @@
-# Atlas go-live — accounts, vendors and approvals
+# Atlas go-live — what we must sign up for, pay for, or be approved for
 
-**For:** Bee, taking ownership of everything Atlas must sign up to, pay for, or be approved by before it can go live.
-**Compiled:** 2026-12-01
-**Compiled by:** 🛡️ Tobi (DevSecOps) with 📋 John (scope) and ⚖️ Adaeze (regulatory)
-**Source of truth:** ADR-001 (topology), ADR-007/008 (vendor adapters), ADR-011 (observability), ADR-012 (secrets), `prize-photography-scope.md`, `research/nigerian-draw-classification-research-2026-11-23.md`.
+**For:** Bee, taking ownership of everything Atlas has to arrange before it can launch.
+**Written:** 2026-12-01
+**Written by:** 🛡️ Tobi (security & infrastructure), 📋 John (product scope), ⚖️ Adaeze (regulatory)
 
----
-
-## 0. Read this first — the one thing that reorders everything else
-
-**Atlas almost certainly needs a Nigerian State gaming licence, and does not have one.**
-
-On 22 November 2024 the Supreme Court nullified the National Lottery Act 2005. Lottery and gaming became **exclusively State matters** and the NLRC lost national licensing authority. In Atlas's launch market the operative law is the **Lagos State Lotteries and Gaming Authority Law 2021**, which defines "Gaming" as any scheme distributing prizes by lot or chance **with no payment element in the definition**, and expressly classes promotional competitions as "Other lotteries".
-
-Atlas removed both of the mechanics it once relied on to sit outside that perimeter — the free entry route (23 Nov) and the skill question (26 Nov) — because neither did anything under this law. **The model is now "paid prize draw operating under a licence".**
-
-Three consequences for your list:
-
-1. **At least four items below are gated on the licence**, not merely improved by it: the payment processor, both app stores, and any public marketing spend.
-2. **Nigerian gaming counsel has not been engaged.** That is item 1 in §1 and nothing else should be paid for ahead of it.
-3. **Do not spend on marketing before the licence is held.** Advertising or promoting an unlicensed scheme may itself be an offence under the Lagos regime. This is stricter than the usual "don't launch early" — it bars the spend, not just the launch.
-
-> Everything in this document is derived from the project's own decisions and a single-pass desk research report of self-reported medium confidence. **It is not legal advice.** Counsel's answers may reorder it.
+**How to read this.** No technical background is assumed. Every technical term is explained where it appears, and there is a plain-English glossary at the end (§11). Where a decision was already made and written down by the team, the reference looks like *(ADR-008)* — an **ADR** is simply the project's numbered log of settled technical decisions, so anyone can go and check the original. You can ignore those references on a first read.
 
 ---
 
-## 1. Blocking — nothing ships until these are done
+## The short version
 
-| # | What | Who issues it | Cost | Lead time | Notes |
-|---|---|---|---|---|---|
-| 1 | **Nigerian gaming counsel engaged** | A Lagos firm — the brief names Banwo & Ighodalo, Aluko & Oyebode, Templars, Olaniwun Ajayi as candidates | Fixed/capped fee, to be quoted | 4–6 weeks for the full opinion | `legal/counsel-engagement-brief.md` is written and revised; it has **not been sent**. Ask for a preliminary note on Q7/Q1 ahead of the full opinion — those two gate engineering spend |
-| 2 | **State gaming licence (or a proportionate permit)** | Lagos State Lotteries and Gaming Authority | **Unverified: ~₦100m/yr per category, ~₦150m initial, ₦100m share capital, ₦100m bank guarantee** — order ₦250–400m year one | 3–6 months at best | **Get counsel to confirm or replace these figures.** Counsel Q7.4 asks whether a cheaper promotional-competition permit exists — that answer is the single highest-leverage unknown in the project |
-| 3 | **Nigerian company + corporate bank account** | CAC; a Nigerian bank | Standard incorporation | Weeks | Prerequisite for everything below. The licence likely requires minimum share capital held in-country |
-| 4 | **NDPC registration + DPO** | Nigeria Data Protection Commission | Modest | Weeks | NDPA 2023. Atlas is a data controller. Required before processing real users' KYC data, and KYC vendors will ask |
+Atlas is a prize-draw business. People pay to enter a draw, and someone wins a prize.
 
-**Do not pay for anything in §2 or §3 before item 1 has reported.** Several of them are refundable only in the sense that you can stop paying.
+**Almost everything on your list is waiting on one thing: a Nigerian gaming licence that Atlas does not yet have.** Not "would be nice to have" — four of the biggest items will each ask to see it before they will deal with us:
 
----
+- the company that takes customers' card payments,
+- the Apple App Store,
+- the Google Play Store,
+- and any money spent on advertising.
 
-## 2. Gated on the licence — sign up only once it is held
+So the first job is not buying anything. It is hiring a Nigerian lawyer who specialises in gaming law, and finding out what licence we actually need and what it costs. **Nothing else should be paid for until that answer comes back.**
 
-These will each ask for licensing evidence. Applying early risks a rejection on your account record.
-
-### 2.1 Payment — Paystack
-
-- **Blocker:** Paystack's merchant terms prohibit *"any other activity with an entry fee and a prize … games of skill (whether or not it is legally defined as a lottery) and sweepstakes"* without prior approval.
-- V1 ships **Paystack only** (ADR-008), so this is a **single point of failure**. If Paystack declines, there is no rail.
-- **Action:** approach Paystack's compliance team *before* the licence lands, to find out what evidence they want and whether they will onboard this category at all. That conversation is free; discovering the answer after a licence purchase is not.
-- Needed: live secret key, public key, **webhook signing secret** (the backend already verifies signatures), settlement bank account.
-- **Backup worth scoping now:** Flutterwave or Moniepoint. The payment adapter (ADR-008) was built so a second rail is not a rewrite.
-
-### 2.2 Apple App Store
-
-- **Guideline 5.3.4** — real-money gaming and lotteries must hold *"necessary licensing and permissions in the locations where the App is used"*.
-- **5.3.1** — the sweepstakes must be sponsored by the developer of the app, so the Atlas entity must be the account holder.
-- Expect App Review to require: licensing evidence, **geo-restriction to licensed territories**, and the app offered as a **free download**.
-- **Apple Developer Program:** $99/yr. Account must be the company, not an individual.
-
-### 2.3 Google Play
-
-- Play's Real-Money Gambling policy gives *"games that accept money in exchange for an opportunity to win a physical or monetary prize"* as an example of a violation absent a gambling licence.
-- **Google has no prize-competition category — only Lottery.** There is a separate application form, and approval is per-country.
-- **Google Play Console:** $25 one-off. Company account; identity verification required.
-- **Worth knowing:** Atlas is **mobile-only** — consumer web was cut from V1. If both stores decline, there is no consumer surface at all. A progressive web app is the fallback and is not currently built.
-
-### 2.4 Marketing channels
-
-**Nothing here is bought before the licence is held** — see §0.3. Includes any influencer agreement, paid social, or out-of-home.
+The second thing worth knowing up front: running the software costs roughly **$2,500–6,000 a year**. The licence is reported to cost somewhere in the region of **₦250–400 million in the first year**. Those two numbers are not in the same conversation. The licence is the business decision; the rest is rounding.
 
 ---
 
-## 3. Infrastructure — can be chosen now, provisioned when funded
+## 1. Why the licence governs everything
 
-ADR-001 commits to a **managed platform**; the choice itself was deferred on 2026-07-02 and is Phase 0 work. All four candidates can host the three artefacts (backend, worker, admin web) plus managed Postgres, managed Redis, and S3-compatible storage.
+In November 2024 Nigeria's Supreme Court struck down the national lottery law. Licensing lotteries and gaming became a matter for **each individual State**, not the federal government. Atlas is launching in Lagos, so the law that applies is the **Lagos State Lotteries and Gaming Authority Law 2021**.
 
-| Item | Candidates | Cost | Notes |
+That law defines "gaming" very broadly: any scheme that hands out prizes by chance. Note what is *missing* from that definition — it does not require that anyone paid to enter. It also names promotional competitions specifically as a kind of lottery.
+
+Atlas used to have two features that were meant to keep it outside that definition:
+
+- a **free entry route** (you could enter without paying), and
+- a **skill question** (you had to answer a question to enter).
+
+Both were removed in late November 2026, because on close reading of the Lagos law neither one made any difference. The business is now, plainly, **a paid prize draw that needs a licence to operate**.
+
+> ⚠️ **This document is not legal advice.** The figures and conclusions here come from a single round of desk research done by the team, not from a lawyer. A real legal opinion may change the order of this entire document. That is exactly why hiring counsel is item 1.
+
+**One practical warning.** Advertising or promoting an unlicensed scheme may itself be an offence under the Lagos rules. That is stricter than the usual "don't launch early" — it means **do not spend money on marketing before the licence is in hand**, not even on a teaser campaign.
+
+---
+
+## 2. Blocking — nothing can ship until these four are done
+
+| # | What | Who provides it | Cost | How long it takes |
+|---|---|---|---|---|
+| 1 | **Hire Nigerian gaming lawyers** | A Lagos law firm. The team's shortlist: Banwo & Ighodalo, Aluko & Oyebode, Templars, Olaniwun Ajayi | A fixed or capped fee — needs quoting | 4–6 weeks for the full written opinion |
+| 2 | **The gaming licence itself** (or a smaller permit, if one exists) | Lagos State Lotteries and Gaming Authority | **Unconfirmed: roughly ₦250–400m in year one** — see the breakdown below | 3–6 months at best |
+| 3 | **A Nigerian company and a Nigerian business bank account** | CAC (the national companies register) and a Nigerian bank | Standard incorporation fees | Weeks |
+| 4 | **Data-protection registration and a named Data Protection Officer** | NDPC (Nigeria Data Protection Commission) | Modest | Weeks |
+
+**On item 1.** A detailed brief for the lawyers is already written and sitting in the project (`legal/counsel-engagement-brief.md`). **It has not been sent to anyone.** Sending it is the single most useful thing that can happen this month. Ask the firm for a quick preliminary note on two questions ahead of the full opinion, because those two questions are holding up engineering decisions as well as yours:
+
+- *Which State's rules actually govern us?*
+- *Do we need a licence, and what does it cost?*
+
+**On item 2.** The ₦250–400m figure is built from unverified numbers: around ₦100m a year per category of game, around ₦150m up front, ₦100m of share capital the company must hold, and a ₦100m bank guarantee. **Treat it as an order of magnitude, not a price.** One of the questions for the lawyers asks whether a cheaper, more proportionate *promotional competition* permit exists instead. That answer is the highest-leverage unknown in the whole project — it is the difference between a large but survivable cost and a business-ending one.
+
+**On item 4.** Atlas will hold customers' identity documents and bank verification numbers. Under Nigeria's data protection law that makes us legally responsible for them, and we have to register and name an officer before we start collecting any. The identity-checking companies in §5 will also ask whether we have done this.
+
+> **Do not pay for anything in §3 or §4 until item 1 has reported back.**
+
+---
+
+## 3. Gated on the licence — sign up only once we hold it
+
+Each of these will ask for proof of licensing. Applying before we have it risks a refusal recorded permanently against our account, which is worse than not having applied.
+
+### 3.1 Taking card payments — Paystack
+
+Paystack is Nigeria's main payment processor; it is how customers' money reaches us.
+
+**The problem.** Paystack's own merchant rules prohibit, without their prior approval, *"any other activity with an entry fee and a prize … games of skill (whether or not it is legally defined as a lottery) and sweepstakes."* The phrase in brackets is there deliberately — it catches Atlas no matter how the legal classification lands.
+
+**Why this is serious.** The first version of Atlas is built to use Paystack and nothing else *(ADR-008)*. If Paystack says no, there is no way to take money at all.
+
+**What to do, and it is free.** Talk to Paystack's compliance team *now*, before the licence is bought, and ask two things: will you onboard this kind of business at all, and what evidence do you need? That conversation costs nothing. Finding out the answer after spending ₦250m would cost a great deal.
+
+**What we will eventually need from them:** a live account, the keys that let our software talk to theirs, a shared secret that lets us prove a payment notification genuinely came from Paystack and not from a fraudster, and a bank account for them to settle money into.
+
+**Backup worth scoping now:** Flutterwave or Moniepoint. The software was deliberately built so that swapping in a second payment company is a change, not a rebuild — but somebody still has to do it, and it is better to know in advance whether we will need to.
+
+### 3.2 Apple App Store
+
+- Apple's rule **5.3.4** requires apps involving real-money gaming or lotteries to hold *"necessary licensing and permissions in the locations where the App is used."*
+- Apple's rule **5.3.1** requires the competition to be run by whoever owns the app account — so the **Atlas company**, not an individual, must hold the developer account.
+- Expect Apple's review team to require three things: evidence of the licence, the app **locked to the countries we are licensed in**, and the app itself offered as a **free download**.
+- **Cost:** Apple Developer Program, $99 a year.
+
+### 3.3 Google Play Store
+
+- Google's gambling policy gives *"games that accept money in exchange for an opportunity to win a physical or monetary prize"* as an example of what is **not allowed** without a gambling licence.
+- **Google has no category for prize competitions. The only category that exists is "Lottery."** There is a separate application form, and approval is granted country by country.
+- **Cost:** Google Play Console, $25 one-off. Must be a company account, with identity verification.
+
+> **A risk worth naming.** Atlas is a **phone app only** — the plan to also have a public website was cut from the first version. If both app stores decline, there is no way for a customer to reach us at all. The fallback would be a website that behaves like an app, and that has not been built.
+
+### 3.4 Marketing
+
+Nothing here is bought until the licence is held — see the warning in §1. That includes influencer agreements, paid social media, and billboards or other outdoor advertising.
+
+---
+
+## 4. Infrastructure — can be chosen now, paid for when funded
+
+This is the plumbing: the computers that run the software and the services that keep it healthy. None of it is expensive, and none of it is controversial.
+
+Atlas is three pieces of software: **the engine** (does the actual work, invisible to customers), **a background helper** (runs scheduled jobs like closing a draw at its deadline), and **a staff web console** (how our own team manages draws). Plus a phone app for customers.
+
+The team has already decided *(ADR-001)* to **rent all of this from a hosting company** rather than run our own servers. Which hosting company has not been decided — that is a decision for Bee and the engineers together, using the criteria in §4.1.
+
+| What | Who could provide it | Cost | What it actually is |
 |---|---|---|---|
-| **Managed platform** | Fly.io, Railway, Render, AWS App Runner | $50–300/mo at launch scale | **Decide once, on the criteria in §3.1.** Records as an ADR-001 amendment |
-| **Managed Postgres** | Platform-native | Included or $20–100/mo | Must support point-in-time recovery |
-| **Managed Redis** | Platform-native | Included or $10–50/mo | Idempotency + rate limiting |
-| **S3-compatible storage** | Platform-native or Cloudflare R2 / Backblaze B2 | Pennies | **Two buckets, two policies — see §3.2** |
-| **Domain + DNS** | Any registrar; Cloudflare for DNS | ~$15/yr | Not yet purchased. Needed for the app, the admin console and the public proof pages |
-| **TLS** | Platform-managed or Let's Encrypt | Free | |
-| **Sentry** | Sentry (ADR-011) | Free tier → ~$26/mo | **Three separate projects** — backend, mobile, admin. Source maps for admin, dSYMs for mobile |
-| **On-call paging** | PagerDuty or equivalent | ~$20/user/mo | `delivery-framework.md §10` requires a defined rotation before launch |
-| **Email delivery** | Postmark, Resend, SES | ~$15/mo | Currently **Mailhog**, which is a local dev stub. Real delivery is unbuilt |
-| **SMS delivery** | Termii, Twilio, Africa's Talking | Per-message | **OTP is the login mechanism.** Currently Mailhog. Nigerian sender-ID registration takes time — start early |
-| **WhatsApp Business API** | Meta BSP (Twilio, 360dialog) | Per-conversation | PRD lists it for V1 outbound. Meta applies its own policy to prize-draw operators — check before committing |
+| **Hosting platform** | Fly.io, Railway, Render, or AWS App Runner | $50–300/month at launch | The computers that run the three pieces of software. **Pick one** — see §4.1 |
+| **Database** | Comes with the platform | Included, or $20–100/month | Where accounts, entries and money records are stored. Must support rewind-to-any-minute backups |
+| **Short-term memory store** | Comes with the platform | Included, or $10–50/month | Stops a customer being charged twice if they tap Pay twice, and blocks anyone hammering the login page |
+| **File storage** | The platform, or Cloudflare R2 / Backblaze B2 | Pennies | Somewhere to keep prize photographs and customers' uploaded ID documents. **Two separate stores, not one — see §4.2** |
+| **Domain name + DNS** | Any registrar; Cloudflare for DNS | ~$15/year | **Not yet bought.** Needed for the app, the staff console, and the public pages that prove each draw was fair |
+| **Security certificate (HTTPS)** | The platform, or Let's Encrypt | Free | The padlock in the browser |
+| **Crash reporting** | Sentry *(ADR-011)* | Free tier, then ~$26/month | Tells us the app broke for a real customer, instead of waiting for them to complain. Set up as three separate projects: engine, phone app, staff console |
+| **Out-of-hours alerting** | PagerDuty or similar | ~$20/person/month | Wakes someone up when the site goes down at 2am. The team's own launch checklist requires a named rota before going live |
+| **Sending email** | Postmark, Resend, or Amazon SES | ~$15/month | **Currently a local test tool that doesn't send anything to real people.** Real delivery is unbuilt |
+| **Sending text messages** | Termii, Twilio, or Africa's Talking | Per message | **This is how customers log in** — we text them a one-time code. Also currently the local test tool. In Nigeria, the sender name that appears on the text has to be registered in advance and that takes time, so **start this early** |
+| **WhatsApp for Business** | Meta, via a partner such as Twilio or 360dialog | Per conversation | Planned for customer messages. Meta applies its own policy to prize-draw operators — check before committing |
 
-### 3.1 Choosing the platform — the criteria that actually differ
+### 4.1 How to choose the hosting company
 
-Do not pick on price. The four are close enough that these matter more:
+They are close enough on price that price should not decide it. These four things should:
 
-1. **Nigerian latency.** Test from Lagos, not from a laptop elsewhere. The 90-second cold-start gate is a settled W3 decision and a distant region will breach it.
-2. **Secret manager quality** — ADR-012 puts every secret in the platform's native manager, including the BVN pepper, which **can never be rotated** without invalidating the self-exclusion registry.
-3. **Postgres point-in-time recovery**, not just nightly snapshots. The ledger is double-entry and the audit log is hash-chained; losing an hour is not a tidy rollback.
-4. **Whether they will host this business at all.** Some PaaS terms exclude gambling-adjacent operators. Ask before migrating.
+1. **Speed from Lagos.** Test it from Lagos, not from a laptop somewhere else. The team committed to a hard limit on how slow the app may be to start up, and a server sitting far from Nigeria will break it.
+2. **How well they store secrets.** The app holds passwords and keys that must never leak *(ADR-012)*. One of them is used to scramble customers' bank verification numbers so we never store the real thing — and that particular secret **can never be changed**, because changing it would break the register of people who have asked to be permanently barred from playing. So the quality of the provider's secret storage matters more than usual.
+3. **Backups that rewind to any minute**, not just "last night's copy." Atlas keeps money records in a tamper-evident chain, and losing an hour of them is not a tidy problem to fix.
+4. **Whether they will host this kind of business at all.** Some hosting companies' terms exclude gambling and anything near it. **Ask before committing** — this is a five-minute question that can waste a month if skipped.
 
-### 3.2 Object storage — two buckets, not one
+### 4.2 File storage — two separate stores, not one
 
-This is an architectural requirement, not a preference, and it is cheapest to get right on day one:
+This one is cheap to get right now and expensive to get wrong later.
 
-| | KYC documents | Prize photography |
+| | Customers' ID documents | Prize photographs |
 |---|---|---|
-| Audience | One operator, under audit | Every visitor, logged out |
-| Access | Strict, time-limited, logged | Public, CDN-cacheable |
-| Contains PII | A face and an ID | None |
-| Retention | Regulatory (counsel Q4) | Delete when the draw archives |
+| Who should see them | One member of staff, during a check, with a record kept | Anybody, including people not logged in |
+| Access | Locked down and time-limited | Public and widely cached |
+| Personal data | Yes — a photograph of a face and an ID | None |
+| How long we keep them | However long the regulator requires | Delete when the draw is archived |
 
-**One bucket with one policy gets one of these wrong, and the expensive direction is making KYC documents public.** A managed image service (Cloudinary, imgix) on an Atlas-owned account is a reasonable answer for the prize half; KYC must stay in private object storage.
+**Put them in one place with one setting and one of the two will be wrong. The direction that hurts is making customers' ID documents public.** A commercial image service like Cloudinary or imgix on an Atlas-owned account is a perfectly good answer for the prize photographs. ID documents must stay in private storage.
 
 ---
 
-## 4. Vendors needing a commercial decision
+## 5. Suppliers needing a commercial decision
 
-| Item | Shortlist | Decision owner | Notes |
+| What | Shortlist | Who decides | Notes |
 |---|---|---|---|
-| **KYC / BVN verification** | Smile Identity, Dojah, Prembly (ADR-007) | Founder + Adaeze | **Nothing is built yet.** ADR-007 commits the adapter shape only; vendor choice is a Phase 0 ADR amendment. Compare on BVN coverage, document-OCR quality, latency and price |
-| **Payment** | Paystack primary; Flutterwave / Moniepoint as fallback | Founder + Finance | See §2.1 — approach compliance early |
-| **Prize indemnity insurance** | Specialist brokers | Founder | Worth a quote. It may be cheaper than designing prize-substitution mechanics, and it lets Atlas say "this car is going to someone, whatever happens" |
+| **Identity verification** (confirming a customer is who they say, and old enough) | Smile Identity, Dojah, Prembly *(ADR-007)* | Founder + Adaeze | **None of this is built yet.** Compare on how well they cover Nigerian bank verification numbers, how good they are at reading ID documents, speed, and price |
+| **Payments** | Paystack first; Flutterwave or Moniepoint as backup | Founder + Finance | See §3.1 — talk to their compliance team early |
+| **Prize insurance** | Specialist brokers | Founder | Worth getting a quote. It may be cheaper than building clever "what if we don't sell enough entries" rules into the product, and it lets Atlas say plainly: *this car is going to somebody, whatever happens* |
 
-**Free and needing no account:** the public entropy sources. ADR-006 uses Bitcoin block hashes from **at least two independent block explorers** (values must match) and the **drand League of Entropy** endpoint. No contracts, no keys — but if a chosen explorer requires an API key at volume, that is a small signup to track.
-
----
-
-## 5. What is NOT needed, so you do not buy it
-
-- **Kubernetes, or any orchestration.** ADR-001 is a modular monolith on a managed platform, deliberately.
-- **Prometheus / Grafana / Loki / a trace collector.** ADR-011 explicitly cuts the self-hosted stack for V1: OpenTelemetry SDK in code, Sentry, and the platform's built-in logs and metrics.
-- **HashiCorp Vault.** ADR-012 rejects it for V1 in favour of the platform's native secret manager.
-- **A CDN tier, initially.** Prize photography is not built; the admin console is low-traffic.
-- **Push notification services.** PRD §2 cuts push and SMS marketing from V1 — email and WhatsApp outbound only. (Transactional SMS for OTP is a different thing and **is** needed, §3.)
-- **Consumer web hosting.** Cut from V1; mobile only. Revisit only if both app stores decline (§2.3).
+**Free, and needing no account at all.** The draw's randomness comes from public sources nobody controls — Bitcoin block data, cross-checked against **at least two independent sources** so they have to agree, plus a public random-number beacon run by a consortium *(ADR-006)*. This is what lets us prove a draw was not rigged. No contracts and no fees. The only thing to watch is whether a chosen data source starts charging for the volume we use.
 
 ---
 
-## 6. Rough first-year cost, excluding the licence
+## 6. What we do **not** need — so nobody buys it
 
-| | Annual |
+A reasonable person arriving fresh would assume we need far more infrastructure than we do. Each of these was deliberately ruled out, and the decision is already written down:
+
+- **Kubernetes, or any similar system for running software across many machines.** Atlas is built to run simply, on purpose *(ADR-001)*.
+- **Self-hosted monitoring dashboards** (Prometheus, Grafana, Loki and similar). Explicitly cut for version one *(ADR-011)*. Crash reporting plus the hosting platform's built-in charts is enough.
+- **HashiCorp Vault**, a specialist secret-storage product. Ruled out in favour of whatever the hosting platform already provides *(ADR-012)*.
+- **A content delivery network**, for now. Prize photography isn't built, and the staff console has very few users.
+- **Push notification services.** Marketing push and marketing texts were cut from version one — email and WhatsApp only. *(The one-time login codes sent by text are a different thing, and those we do need — see §4.)*
+- **Public website hosting.** Cut from version one; phone app only. Revisit only if the app stores turn us down (§3.3).
+
+---
+
+## 7. Rough first-year cost, excluding the licence
+
+| | Per year |
 |---|---|
-| Infrastructure (platform, DB, Redis, storage, domain) | ~$1,500–4,500 |
-| Sentry + paging | ~$600–1,200 |
-| Apple + Google developer accounts | ~$125 |
-| Email + SMS | Usage-based; SMS scales with signups |
-| KYC verification | Per-check, usage-based |
-| **Subtotal** | **~$2,500–6,000** |
-| **Licence (if a full gaming licence is required)** | **Order ₦250–400m — unverified** |
-| Counsel | Fixed/capped fee, to be quoted |
+| Hosting, database, storage, domain | ~$1,500–4,500 |
+| Crash reporting and out-of-hours alerting | ~$600–1,200 |
+| Apple and Google developer accounts | ~$125 |
+| Email and text messages | Usage-based; texts scale with how many people sign up |
+| Identity verification | Per check, usage-based |
+| **Running costs, total** | **~$2,500–6,000** |
+| **The licence** | **Order of ₦250–400m — unconfirmed** |
+| Lawyers | Fixed or capped fee, to be quoted |
 
-**The licence is not one line item among many. It is roughly two orders of magnitude larger than everything else combined, and it decides whether the business proceeds in its current form.** Counsel Q1.3 asks for a figure a firm will stand behind; treat the number above as an order of magnitude only.
-
----
-
-## 7. Suggested order
-
-1. **Engage counsel.** Ask for a preliminary note on Q7 (which State regime governs) and Q1 (licensable, at what cost) ahead of the full opinion.
-2. **In parallel, cost-free:** talk to Paystack compliance about the business category; get a prize-indemnity quote; test platform latency from Lagos.
-3. **Decide the platform** on §3.1's criteria and record the ADR-001 amendment. Nothing is provisioned yet.
-4. **On counsel's answer** — licence or permit application, incorporation and bank account if not already done, NDPC registration.
-5. **Once the licence is held** — Paystack live account, Apple and Google developer accounts and submissions, marketing spend unlocked.
-6. **Then** — provision infrastructure, select the KYC vendor, stand up email and SMS.
+**The licence is not one line item among many.** It is roughly a hundred times larger than everything else on this page put together, and it decides whether the business proceeds in its current shape at all. The lawyers are being asked for a figure a firm will stand behind; until then, the number above is a rough order of magnitude and nothing more.
 
 ---
 
-## 8. Things Bee should know are not ready, regardless of procurement
+## 8. Suggested order of work
 
-Not your workstream, but they will reach you as surprises otherwise:
-
-- **No production environment exists.** No deploy pipeline either — CI builds and tests, and stops there.
-- **KYC is entirely unbuilt** (ADR-007 is an adapter shape with no implementation), so Phase B self-exclusion — blocking re-registration by the same person — cannot work yet.
-- **No password reset.** A user who forgets their password has no in-app recovery.
-- **No refund path.** The payment module has no refund call.
-- **Prize photography is not built**, and no one has been made responsible for photographing prizes. That is a recurring content obligation nobody has costed.
-- **Transactional email and SMS are Mailhog**, a local dev stub. Real delivery is unbuilt.
+1. **Send the brief and hire the lawyers.** Ask for a quick preliminary note on *which State governs us* and *do we need a licence and at what cost*, ahead of the full written opinion.
+2. **At the same time, and costing nothing:** ask Paystack's compliance team whether they will take this business; get a prize-insurance quote; test the hosting candidates for speed from Lagos.
+3. **Choose the hosting company** on §4.1's criteria and record the decision. Nothing needs to be paid for or set up yet.
+4. **Once the lawyers report:** apply for the licence or permit; incorporate the company and open the bank account if not already done; register with the data protection commission.
+5. **Once the licence is held:** open the live Paystack account, open the Apple and Google developer accounts and submit the app, and unlock marketing spend.
+6. **Then:** set up the hosting, choose the identity-verification supplier, and switch on real email and texts.
 
 ---
 
-## 9. Open questions for Bee to drive
+## 9. Things that are not ready, whatever Bee does
 
-1. Does a **proportionate promotional-competition permit** exist in Lagos, or is it a full gaming licence? (counsel Q7.4) — **the highest-leverage unknown in the project.**
-2. Will **Paystack** onboard this business category at all, and on what evidence?
-3. Is a **staged launch** available — one State, capped prize value, invite-only — while a full licence is pursued? (counsel Q7.5)
-4. What is the **directors' personal exposure** for operating unlicensed? Penalties are reported as criminal, and the founder is sole director. (counsel Q7.6)
-5. Who **photographs the prizes**, and at what recurring cost?
+None of this is Bee's workstream, but it will arrive as an unpleasant surprise otherwise. Atlas is further from launch than a procurement list alone would suggest:
+
+- **There is no live environment, and no way to deploy to one.** The automated build checks the code and stops there.
+- **Identity checking is entirely unbuilt.** The design exists; no code does. One consequence: we can stop someone who has asked to be barred from logging back in, but we cannot yet stop them simply registering again under a new email.
+- **There is no password reset.** A customer who forgets their password currently has no way back into their account from inside the app.
+- **There is no refund mechanism.** Nothing in the software can give a customer their money back.
+- **Prize photography does not exist**, and nobody has been made responsible for photographing prizes. That is an ongoing obligation, for every draw, that has never been costed or assigned.
+- **Email and text messages go to a local test tool**, not to real people.
 
 ---
 
-*Figures marked unverified come from a single-pass desk research report and have not been confirmed by counsel. Confirm before relying on any of them.*
+## 10. Open questions for Bee to drive
+
+1. **Does Lagos offer a smaller, proportionate permit for promotional competitions, or is it a full gaming licence or nothing?** This is the highest-leverage unknown in the project.
+2. Will **Paystack** take this kind of business at all, and what evidence do they want?
+3. Is a **staged launch** possible — one State, a capped prize value, invitation only — while a full licence is pursued?
+4. What is the **personal legal exposure for the directors** of operating without a licence? The penalties are reported to be criminal, and the founder is currently the sole director.
+5. **Who photographs the prizes**, and what does that cost every time?
+
+---
+
+## 11. Glossary
+
+| Term | What it means here |
+|---|---|
+| **ADR** | Architecture Decision Record — the project's numbered log of settled technical decisions, so anyone can check the original reasoning |
+| **BVN** | Bank Verification Number — the unique number every Nigerian bank customer has. Used to confirm identity, and to make sure somebody barred from playing cannot simply return under a new email |
+| **CAC** | Corporate Affairs Commission — Nigeria's companies register |
+| **Database** | Where all the records live: accounts, entries, payments, winners |
+| **DNS** | The system that turns a web address into the computer it points at |
+| **DPO** | Data Protection Officer — a named person legally accountable for how we handle customers' personal data |
+| **KYC** | "Know Your Customer" — the identity and age checks required before someone can play |
+| **NDPC** | Nigeria Data Protection Commission — the regulator we must register with |
+| **OTP** | One-time passcode — the short number texted to a customer to log them in |
+| **Paystack** | Nigeria's leading payment processor; how customers' card payments reach us |
+| **Self-exclusion** | A register of people who have asked to be permanently barred from playing. A gambling-harm protection, and legally significant |
+| **Sentry** | A service that reports when the software crashes for a real customer |
+
+---
+
+*Figures marked unconfirmed come from the team's own desk research and have not been checked by a lawyer. Confirm before relying on any of them.*

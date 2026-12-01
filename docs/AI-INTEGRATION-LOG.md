@@ -2259,12 +2259,23 @@ notes: |
   pepper can never be rotated, Postgres PITR given a hash-chained audit
   log, and whether the provider will host this business at all).
 
-  §5 LISTS WHAT NOT TO BUY, because a new stakeholder's likeliest error is
+  §6 LISTS WHAT NOT TO BUY, because a new stakeholder's likeliest error is
   over-provisioning: no Kubernetes (ADR-001), no Prometheus/Grafana/Loki or
   trace collector (ADR-011 cuts them explicitly), no Vault (ADR-012), no
   push notifications (PRD §2 cuts them), no consumer web hosting.
 
-  §8 LISTS WHAT IS NOT READY regardless of procurement — no production
+  REWRITTEN FOR A NON-TECHNICAL READER on founder instruction the same
+  day. The first draft was accurate and unreadable by its own audience:
+  Bee is taking ownership of procurement, not of engineering, and the
+  draft leaned on "managed platform", "S3-compatible", "Redis",
+  "point-in-time recovery", "webhook signing secret", "BVN pepper" and
+  bare ADR citations. Facts, figures and ordering are unchanged — the
+  rewrite explains each term at the point of use, says what each service
+  is FOR before saying what to buy, and adds a glossary (§11). ADR
+  citations are kept but demoted to parentheticals so the trail survives
+  without blocking the read.
+
+  §9 LISTS WHAT IS NOT READY regardless of procurement — no production
   environment or deploy pipeline, KYC entirely unbuilt, no password reset,
   no refund path, email and SMS still Mailhog — so these reach Bee as
   context rather than as surprises.
