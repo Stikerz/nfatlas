@@ -110,9 +110,19 @@ class _SelfExclusionScreenState extends ConsumerState<SelfExclusionScreen> {
         ),
         const SizedBox(height: AtlasSpace.s300),
         Text(
-          'If you want help with gambling-related harm, the support '
-          'resources on our Responsible play page are independent of Atlas '
-          'and remain available to you.',
+          // REVIEW-006 §4. This pointed at "our Responsible play page",
+          // which is reachable by no route in a shipped build: the admin
+          // console is not deployed and consumer web was cut from V1. A
+          // person acting on gambling-related harm was being sent to a
+          // page they could not open, which is worse than silence because
+          // they stop looking. The Nigerian helpline is still open
+          // (Adaeze, REVIEW-006 Condition 2); naming the gap is the
+          // honest interim, as it is on the sign-in screen for password
+          // reset. Do not substitute a helpline that has not been verified.
+          'Independent support for gambling-related harm exists and is not '
+          'run by Atlas. We have not yet published the Nigerian helpline '
+          'details — they will ship with this screen before Atlas takes '
+          'any real payment.',
           style: AtlasType.bodySmall.copyWith(
             color: AtlasColors.textSecondary,
           ),
@@ -153,9 +163,10 @@ class _SelfExclusionScreenState extends ConsumerState<SelfExclusionScreen> {
                 'opening a new one with a different email address and phone '
                 'number. Making that impossible needs identity checks we '
                 'have not built yet.\n\n'
-                'If stopping matters to you, the independent support '
-                'resources on our Responsible play page will help more than '
-                'this button will.',
+                'If stopping matters to you, independent support for '
+                'gambling-related harm will help more than this button '
+                'will. We have not yet published the Nigerian helpline '
+                'details.',
                 style: AtlasType.bodySmall.copyWith(
                   color: AtlasColors.textSecondary,
                 ),

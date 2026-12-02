@@ -2372,6 +2372,105 @@ notes: |
 ---
 
 
+### 2026-12-02 — REVIEW-006, escheatment policy, copy standard and its CI gate
+
+```yaml
+---
+ts: 2026-12-02T10:00:00Z
+agent: atlas-compliance-risk (Adaeze)
+session: claude-code
+artefact:
+  - docs/compliance/reviews/REVIEW-006-public-demo-release.md (new)
+  - docs/compliance/escheatment-policy.md (new — was overdue since Phase 0)
+  - docs/compliance/copy/README.md (new — the directory R-REG-05 claimed since July)
+  - tools/check_consumer_copy.py (new) + .github/workflows/ci.yaml
+  - docs/risk-register.md (R-REG-12 opened; R-REG-11, R-REG-05, R-FIN-06 corrected)
+  - legal/counsel-engagement-brief.md (Q7.8 and Q9 added)
+  - mobile/lib/features/account/self_exclusion_screen.dart
+  - mobile/lib/features/identity/sign_in_screen.dart
+operation: created + modified
+inputs:
+  - GitHub release demo-2026-12-01 (public, published 2026-12-01T11:17Z)
+  - ADR-003 §Chart of accounts; ADR-010 §Consequences + Amendment 3
+  - research/nigerian-draw-classification-research-2026-11-23.md
+human_review:
+  reviewer: S1408661 (Founder / EL)
+  status: not-yet-reviewed
+notes: |
+  Ad-hoc review triggered by risk-register §10 — a public distribution of
+  the consumer product is new information. Not requested.
+
+  VERDICT: approved with conditions, none requiring the release be pulled.
+  The founder decided on 2026-12-01 to publish from a public repository
+  stating it goes private before production; that is a Tier 3 decision and
+  is not reopened. All four findings are in the DOCUMENTATION layer, not
+  the build.
+
+  THE FINDING AGAINST MYSELF IS THE POINT. R-REG-11's bar on promotion was
+  drafted as a bar on public *spend*, so it did not bind the cheapest
+  public exposure available to this project — publishing a file. Anyone
+  checking it before releasing would have found it satisfied, correctly.
+  Same failure mode as REVIEW-005 §7: a check accurate and complete
+  against the question I asked, which was the wrong question. Row
+  rewritten to bar public DISTRIBUTION of any consumer build.
+
+  R-REG-12 OPENED 🔴. A freely downloadable app showing prize draws, naira
+  prices and a "Pay ₦5000 and enter" button, from an operator with no
+  licence, under a Law that prohibits operating OR PROMOTING remotely.
+  Materially reduced by the build (payment and registration refused in
+  words, undismissable DEMO ribbon, invented prizes, a release page rather
+  than a store listing) but not eliminated. Counsel Q7.8 asks where the
+  line between a depiction and an offering falls — the brief is written
+  and still unsent, so this cost one paragraph.
+
+  R-REG-05 WAS FICTION. It has claimed a codified copy-ban at
+  docs/compliance/copy/ since 2026-07-01. That directory did not exist.
+  The ban was real — I have reviewed copy at every review and the shipped
+  copy is clean — but it lived in my head, so it did not survive my
+  absence and could not be mechanised. Directory created; the grep-able
+  half is now a CI gate, mutation-tested both ways (a planted "raffle"
+  fails naming file and line; removing the "gambling-related harm"
+  allowance trips the permitted use). Its own first run produced a FALSE
+  POSITIVE — JSX wrapped that phrase across two lines and a per-line check
+  flagged it — which is why the scrubber now works over the whole file
+  while preserving line numbers.
+
+  ESCHEATMENT POLICY WRITTEN, eight days after I recorded it overdue
+  against myself in REVIEW-002 §6 and four months after it was due. Its
+  principle is one sentence: money that belonged to a user never becomes
+  Atlas's income. Escheatment changes custody, never ownership — no
+  credit to operator_revenue ever, no dormancy fee, claimable indefinitely
+  with no expiry, and a self-excluded person is never made to choose
+  between their money and their exclusion. §7 lists six dependencies of
+  which NONE is built, so the policy is honest that it does not yet
+  operate. It also declines to define a ledger account: unclaimed_user_funds
+  needs an ADR-003 amendment through Winston, not a compliance document.
+
+  TWO CONDITIONS IMPLEMENTED RATHER THAN FILED. (1) The published build
+  had no eligibility statement anywhere — the age check exists but is
+  unreachable where registration is disabled — so "18+ · Nigeria · not an
+  offer to enter a draw" now ships in the app and in the release notes.
+  (2) self_exclusion_screen referred a user in distress TWICE to "our
+  Responsible play page", reachable by no route in a shipped build, and
+  which if reached gives support@atlas.example (RFC 2606, undeliverable by
+  design) and GamCare, a UK charity, to Nigerian users. Copy now names the
+  gap instead, as the sign-in screen does for password reset. I did NOT
+  substitute an unverified Nigerian helpline — identifying it is mine and
+  stays open.
+
+  WHAT I WANT READ: REVIEW-006 §6. Four compliance judgements were made
+  correctly at design time by people who were not asked to make them,
+  including refusing to fake a completed purchase because it would assert
+  the least-established thing about the business. For six weeks I have
+  catalogued copy true on paper and false in the product; this is the
+  first review where the artefact disclosed its own limits before I found
+  them.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:

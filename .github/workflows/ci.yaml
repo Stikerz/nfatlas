@@ -288,6 +288,14 @@ jobs:
         # checker records the ones deliberately left without a producer, with
         # a reason each. See docs/events.md §Producer inventory.
         run: python backend/tools/check_outbox_invariant.py
+      - name: banned regulated terms in consumer copy (R-REG-05)
+        # docs/compliance/copy/README.md §1. "Lottery", "raffle",
+        # "sweepstake" and the betting verbs carry statutory meaning under
+        # the Lagos regime; one surviving instance is admissible as
+        # Atlas's own characterisation of its model. Catches the half of
+        # the copy standard that can be grepped — the claim rule (§2)
+        # cannot be, and stays a human review by Adaeze.
+        run: python3 tools/check_consumer_copy.py
       - name: user.status writers (ADR-010)
         # Self-exclusion is permanent, so anything that can set a user's
         # status back to 'active' can undo it. REVIEW-002 Addendum B
