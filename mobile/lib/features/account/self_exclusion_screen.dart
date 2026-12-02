@@ -110,9 +110,27 @@ class _SelfExclusionScreenState extends ConsumerState<SelfExclusionScreen> {
         ),
         const SizedBox(height: AtlasSpace.s300),
         Text(
-          'If you want help with gambling-related harm, the support '
-          'resources on our Responsible play page are independent of Atlas '
-          'and remain available to you.',
+          // REVIEW-006 §4 and Addendum A. This pointed at "our Responsible play page",
+          // which is reachable by no route in a shipped build: the admin
+          // console is not deployed and consumer web was cut from V1. A
+          // person acting on gambling-related harm was being sent to a
+          // page they could not open, which is worse than silence because
+          // they stop looking. The Nigerian helpline is still open
+          // (Adaeze, REVIEW-006 Condition 2); naming the gap is the
+          // honest interim, as it is on the sign-in screen for password
+          // reset. The gap closed on 2026-12-02: the numbers below are
+          // Gamble Alert's own, taken from gamblealert.org.ng, and are
+          // carried INLINE rather than behind a link because this app can
+          // reach no Atlas web page at all.
+          //
+          // RE-VERIFY QUARTERLY (⚖️ Adaeze, copy standard §5). A dead
+          // helpline printed to someone in distress is worse than no
+          // helpline, and nothing in CI can tell you a phone number
+          // stopped answering.
+          'Gamble Alert is a Nigerian non-profit for gambling-related '
+          'harm. It is not run by Atlas and we do not pay them. Their '
+          'helpline is 0916 295 7989, 24 hours, or toll-free on '
+          '0705 889 0073.',
           style: AtlasType.bodySmall.copyWith(
             color: AtlasColors.textSecondary,
           ),
@@ -153,9 +171,10 @@ class _SelfExclusionScreenState extends ConsumerState<SelfExclusionScreen> {
                 'opening a new one with a different email address and phone '
                 'number. Making that impossible needs identity checks we '
                 'have not built yet.\n\n'
-                'If stopping matters to you, the independent support '
-                'resources on our Responsible play page will help more than '
-                'this button will.',
+                'If stopping matters to you, Gamble Alert will help more '
+                'than this button will — a Nigerian non-profit for '
+                'gambling-related harm, not run by Atlas. Helpline '
+                '0916 295 7989, 24 hours, or toll-free 0705 889 0073.',
                 style: AtlasType.bodySmall.copyWith(
                   color: AtlasColors.textSecondary,
                 ),

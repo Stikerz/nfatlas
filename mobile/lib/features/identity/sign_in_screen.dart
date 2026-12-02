@@ -201,6 +201,19 @@ class _DemoCredentialsNote extends StatelessWidget {
           ),
           const SizedBox(height: AtlasSpace.s300),
           Text(
+            // REVIEW-006 §3, Condition 1. This build has no reachable age
+            // gate — registration is switched off, and that is the only
+            // path through `isAtLeast18` — so the eligibility statement
+            // has to be carried by copy. It is the first Atlas consumer
+            // artefact to reach the public, and nothing else on it says
+            // who it is for.
+            '18+ · Nigeria · not an offer to enter a draw',
+            style: AtlasType.bodySmall.copyWith(
+              color: AtlasColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AtlasSpace.s200),
+          Text(
             '$demoEmail / $demoPassword',
             style: AtlasType.bodyMono.copyWith(
               fontSize: 12,

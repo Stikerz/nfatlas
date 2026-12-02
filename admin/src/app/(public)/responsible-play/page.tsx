@@ -61,21 +61,24 @@ export default function ResponsiblePlayPage() {
           Closing your account permanently
         </h2>
         <p>
-          Email{' '}
-          <a href="mailto:support@atlas.example" className="underline">
-            support@atlas.example
-          </a>{' '}
-          from the address on your account and ask us to close it. Once we
-          do, the account is closed for good: you are signed out everywhere
-          and no further entry is possible, on any route. We cannot reopen
-          it, and we will not ask you to confirm twice or try to talk you
-          out of it.
+          Do it in the app: <em>Account &rarr; Close my account</em>. You
+          will be asked to type EXCLUDE and confirm with a code we send
+          you. Once done, the account is closed for good: you are signed
+          out everywhere and no further entry is possible, on any route. We
+          cannot reopen it, and we will not ask you to confirm twice or try
+          to talk you out of it.
         </p>
         <p className="mt-3">
-          You can also do it yourself in the app:{' '}
-          <em>Account → Close my account</em>. You will be asked to type
-          EXCLUDE and confirm with a code we send you. Email works just as
-          well if you would rather not do it alone.
+          {/* REVIEW-006 §4 / Addendum A. This offered
+              support@atlas.example — a reserved domain (RFC 2606),
+              undeliverable by design — as the route for a person closing
+              their account over gambling-related harm. Atlas has no
+              support address yet; the domain is not even bought
+              (bee.md §4). Naming the gap beats a dead address. */}
+          <strong>We do not yet have a published support address.</strong>{' '}
+          Until we do, the in-app route above is the only one that works,
+          and the organisations below are not Atlas and can be reached
+          today.
         </p>
         <p className="mt-3">
           <strong>If you have money in your account,</strong> closing it does
@@ -101,10 +104,37 @@ export default function ResponsiblePlayPage() {
           support:
         </p>
         <ul className="list-disc space-y-2 pl-6">
+          {/* REVIEW-006 Addendum A. GamCare led this list until
+              2026-12-02 — a UK charity offered first to Nigerian users,
+              with no Nigeria-based service for this specific harm listed
+              at all. Gamble Alert is Nigerian and specific to it.
+              Verified 2026-12-02 against the organisation's own site,
+              gamblealert.org.ng. Re-verify quarterly: a dead helpline in
+              this list is worse than no list. */}
           <li>
-            <strong>GamCare (UK)</strong> — support for gambling-related
-            harm. UK-based; listed because its resources are freely
-            accessible online.{' '}
+            <strong>Gamble Alert</strong> &mdash; a Nigerian independent
+            non-profit for gambling-related harm: counselling, treatment
+            referral and support for families. 24/7 helpline{' '}
+            <a href="tel:+2349162957989" className="underline">
+              +234 916 295 7989
+            </a>
+            , toll-free{' '}
+            <a href="tel:+2347058890073" className="underline">
+              +234 705 889 0073
+            </a>{' '}
+            and{' '}
+            <a href="tel:+2347058890074" className="underline">
+              +234 705 889 0074
+            </a>
+            .{' '}
+            <a href="https://gamblealert.org.ng" target="_blank" rel="noopener noreferrer" className="underline">
+              gamblealert.org.ng
+            </a>
+          </li>
+          <li>
+            <strong>GamCare (UK)</strong> &mdash; support for gambling-related
+            harm. UK-based; listed because its online resources are freely
+            accessible, not as a substitute for the Nigerian service above.{' '}
             <a href="https://www.gamcare.org.uk" target="_blank" rel="noopener noreferrer" className="underline">
               gamcare.org.uk
             </a>

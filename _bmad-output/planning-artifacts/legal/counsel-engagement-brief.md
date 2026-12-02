@@ -206,6 +206,17 @@ Atlas also discloses, for completeness, that an internal compliance review on 20
 5. **Is a staged or limited launch available** — a single State, a capped prize value, an invite-only beta — that would let Atlas operate lawfully at smaller scale while a full licence is pursued?
 6. Penalties for unlicensed operation and for unlicensed advertising: civil, criminal, or both; who is personally liable (directors, officers); and whether voluntary pre-licence disclosure to the regulator mitigates.
 7. V2 expansion: what changes as Atlas reaches users in further States, and is there any inter-State recognition or passporting?
+8. **Added 2026-12-02 (REVIEW-006 §2).** Does a **freely downloadable, non-transactional depiction** of Atlas's draws constitute *promoting* a scheme remotely? On 2026-12-01 Atlas published a public Android build showing prize draws, naira entry prices and a "Pay and enter" button. In it, payment and account creation are refused in words, every screen carries an undismissable DEMO ribbon, and no prize is real — but it is a depiction of Atlas, published by Atlas, downloadable by any member of the public. We are not asking whether it was wise; we are asking where the line between a depiction and an offering falls under this Law, so that stakeholder demos, screenshots, investor materials and app-store review submissions can be planned against it rather than guessed at.
+
+### Q9 (Medium — added 2026-12-02) — Unclaimed user balances
+
+**Why it matters.** ADR-010 makes self-exclusion permanent and irreversible, which strands any wallet balance the excluded user holds. `docs/compliance/escheatment-policy.md` (drafted 2026-12-02) establishes that such a balance changes **custody** and never **ownership**: it may never be credited to operator revenue, carries no fee or deduction, and remains claimable indefinitely with no expiry. We would rather be told that stance is more generous than the law requires than discover it is less.
+
+**Specific opinion sought.**
+1. Is there a Nigerian statutory regime requiring unclaimed customer balances to be remitted to a public authority, and does it reach a **non-bank** operator? Our desk reasoning is that the Unclaimed Balances Trust Fund regime operated under the Central Bank addresses dormant *bank* accounts and does not bind Atlas. This is reasoning, not advice, and it is the question most likely to change the policy.
+2. Does holding a balance indefinitely in custody create a **tax event**, given the policy deliberately never recognises it as income?
+3. Would a **State gaming licence**, once held, impose its own treatment of unclaimed balances that overrides the above?
+4. Can returning money to a **self-excluded** person conflict with a responsible-play duty? Our position is no — the balance is theirs, refusing it is punitive, and the policy keeps payment strictly separate from any reopening of the account. Please confirm.
 
 ### Q8 (Deferred to V2 — counsel may comment briefly) — Property prizes
 
