@@ -296,6 +296,14 @@ jobs:
         # the copy standard that can be grepped — the claim rule (§2)
         # cannot be, and stays a human review by Adaeze.
         run: python3 tools/check_consumer_copy.py
+      - name: consumer claims still have their evidence (R-REG-08)
+        # docs/compliance/copy/README.md §2 — the claim rule. Five times
+        # in six weeks this project shipped copy describing a control that
+        # did not exist, every one found by a human reading prose. This
+        # checks that each registered claim's copy is still on its surface
+        # AND that the tests cited as proof still exist. It cannot tell you
+        # a claim is TRUE; it stops the silent decay between reviews.
+        run: python3 tools/check_copy_claims.py
       - name: user.status writers (ADR-010)
         # Self-exclusion is permanent, so anything that can set a user's
         # status back to 'active' can undo it. REVIEW-002 Addendum B

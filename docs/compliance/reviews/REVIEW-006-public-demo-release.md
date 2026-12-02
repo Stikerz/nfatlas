@@ -156,3 +156,36 @@ Verified against the organisation's own site rather than against the secondary r
 The gate also flagged its own correct copy twice before the scrubber was right — once for JSX wrapping a phrase across lines, once for Dart splitting one across adjacent string literals. I am recording that because it is the argument against trusting a checker that has only ever been seen to pass.
 
 — ⚖️ Adaeze
+
+
+---
+
+## Addendum B — the claim rule is mechanised (2026-12-02)
+
+I have been asking for this since REVIEW-002 Addendum A.4 on 2026-11-24. It exists now: `docs/compliance/claims.toml` and `tools/check_copy_claims.py`, in CI alongside the banned-terms gate.
+
+**What it guards.** The claim rule — *no consumer copy may describe a control unless implementing code exists and a test asserts it* — has the worst record of anything in this project. Five instances in six weeks, none caught by CI, every one found by a human reading prose. A gate that checks words cannot check truth, so this one checks the next best thing: that each registered claim's **copy is still on its surface**, and that the **tests cited as proof still exist**.
+
+Both halves matter, and the second direction is the one nobody watches. A test deleted in a refactor leaves the promise standing in the product with nothing behind it, and no review is scheduled for the day that happens.
+
+**Six claims registered**, including a disclosure of a *limit* — *"it does not currently stop someone opening a new one"* — treated identically to a promise. If Phase B ever lands, that test goes red and the copy must change in the same commit. An out-of-date admission misleads exactly as much as an out-of-date promise.
+
+**One claim is registered as `unbacked`, deliberately.** *"Closing it does not forfeit the balance"* is **true** — ADR-010 Amendment 3 holds the balance — but nothing asserts it, and nothing would fail if a future change swept closed-account balances to revenue. Rather than list it as backed and move on, the registry records it as accepted by me until **2027-03-01**, and CI fails on that date. An accepted gap should expire, not fade.
+
+**The gate's own first version was wrong, and its own mutation test found it.** It accepted any occurrence of a cited test's name in the file. Renaming `test_phase_a_does_not_block_reregistration` left it green — because that name also appears in the module docstring four hundred lines above the test. A checker that passes after the thing it guards has gone is worse than no checker, since it converts an absence of evidence into a green tick. It now requires a definition.
+
+Seven mutations now cover it: a renamed Python test, a renamed Dart test, a deleted test file, softened copy, an expired acceptance, an unbacked claim with nobody accountable, and the clean case.
+
+**What it cannot do**, recorded because every control in this repo should state its limit. It cannot tell you a claim is true. A wrong test satisfies it. Reviewing whether the evidence is any good is still mine — this only stops the decay between my reviews, which is how all five instances got in.
+
+### Condition 2's second half is still open
+
+The copy standard asks for a **second verified support organisation**, because one is a single point of failure for a person seeking help. I spent real effort on it today and am closing nothing.
+
+What I found: the **Africa Responsible Gaming Network** launched a Nigerian chapter with a national toll-free helpline, reported in *ThisDay* with named clinical participation from the Federal Neuro-Psychiatric Hospital, Yaba — a public institution, which is a far stronger provenance signal than an anonymous website. Separately, GamblePause's founder is publicly named in the same report, which partly answers the objection in Addendum A, though its funding is still undisclosed.
+
+**I am still not listing either.** The standard I wrote yesterday says *verified against the organisation's own site, not against secondary reporting*, and I could not locate ARGN's own published number — the domain I tried turned out to be an operator trade association, not the network. The reported number is given in letter form, and I will not publish a guessed numeric expansion of a helpline to someone in distress.
+
+The standard binding its author on the day after it was written is the correct outcome, not an inconvenience. Next step is concrete: obtain ARGN's own published Nigerian number, from ARGN.
+
+— ⚖️ Adaeze

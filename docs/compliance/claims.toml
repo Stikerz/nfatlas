@@ -1,0 +1,122 @@
+# Consumer claims and the evidence for them.
+#
+# Owner: ⚖️ Adaeze. Machine-checked by `tools/check_copy_claims.py` in CI.
+#
+# WHY THIS FILE EXISTS. The single most repeated defect in this project is
+# consumer copy describing a control that does not exist — five instances
+# in six weeks (docs/compliance/copy/README.md §2), none caught by CI,
+# every one found by a human reading prose. REVIEW-002 Addendum A.4 set
+# the rule; this file is the first thing that enforces it.
+#
+# A claim has two halves and the checker asserts both:
+#
+#   1. the COPY is still on the consumer surface it is recorded against —
+#      so a disclosure cannot quietly disappear while the register still
+#      says it is shown;
+#   2. the EVIDENCE still exists — so a test cannot be deleted while the
+#      copy keeps promising what it proved.
+#
+# status = "backed"   → evidence listed; CI fails if any of it is missing.
+# status = "unbacked" → the claim is true but nothing asserts it. Must
+#                       name who accepted that and a review_by date. CI
+#                       FAILS once that date passes, so an accepted gap
+#                       cannot become a permanent one by being forgotten.
+#
+# WHAT IT CANNOT DO. It cannot tell you a claim is true — only that the
+# evidence someone cited still exists. A wrong test passes this gate.
+# Human review by me is still the control; this stops the silent decay
+# between reviews.
+
+[[claim]]
+id = "closure-is-permanent"
+says = "Closing an account is permanent and Atlas cannot reopen it"
+copy = "there is no way for us to reopen it — not by support request, not later, not at all."
+surface = "mobile/lib/features/account/self_exclusion_screen.dart"
+status = "backed"
+evidence = [
+  "backend/tests/identity/test_self_exclusion.py::test_no_unexclude_route_exists",
+  "backend/tests/identity/test_self_exclusion.py::test_login_refused_after_exclusion",
+  "backend/tests/identity/test_self_exclusion.py::test_cannot_reset_a_password_that_is_already_set",
+]
+note = """
+The third test is the one REVIEW-005 added. An un-exclude ROUTE never
+existed and a login was always refused — both verified in REVIEW-002
+Addendum B — and an unrelated unauthenticated endpoint reopened the
+account anyway by setting status back to active. Evidence for "permanent"
+has to include the paths nobody thought of as closure paths.
+"""
+
+[[claim]]
+id = "closure-revokes-every-session"
+says = "Closing an account signs the user out on every device"
+copy = "You will be signed out on every device"
+surface = "mobile/lib/features/account/self_exclusion_screen.dart"
+status = "backed"
+evidence = [
+  "backend/tests/identity/test_self_exclusion.py::test_closes_account_revokes_sessions_and_records_registry",
+  "backend/tests/identity/test_self_exclusion.py::test_revoked_session_cannot_be_reused",
+]
+
+[[claim]]
+id = "closure-does-not-block-reregistration"
+says = "Closing an account does NOT stop the same person registering again"
+copy = "It does not currently stop someone opening a new one with a different email address and phone number."
+surface = "mobile/lib/features/account/self_exclusion_screen.dart"
+status = "backed"
+evidence = [
+  "backend/tests/identity/test_self_exclusion.py::test_phase_a_does_not_block_reregistration",
+]
+note = """
+A disclosure of a LIMIT rather than of a capability, and the registry
+treats it identically. If Phase B ever lands, this test goes red and the
+copy must change in the same commit — which is the point. An out-of-date
+admission is as misleading as an out-of-date promise.
+"""
+
+[[claim]]
+id = "age-18-at-registration"
+says = "A person under 18 cannot register"
+copy = "date_of_birth"
+surface = "mobile/lib/features/identity/identity_api.dart"
+status = "backed"
+evidence = [
+  "backend/tests/identity/test_register.py::test_register_under_18_rejected",
+  "mobile/test/features/identity/identity_controller_test.dart::IdentityController.isAtLeast18",
+]
+note = """
+Recorded against the API field rather than a sentence, because REVIEW-002
+Addendum A.3 removed the "verified at every purchase" copy for being
+false. The control is real at registration and nowhere else; the register
+must not re-grow a claim the review deleted.
+"""
+
+[[claim]]
+id = "demo-takes-no-payment"
+says = "The public demo build cannot take a payment"
+copy = "Payments are turned off in this demo build."
+surface = "mobile/lib/services/demo_backend.dart"
+status = "backed"
+evidence = [
+  "mobile/test/demo_mode_test.dart::buying an entry is refused with a readable reason",
+  "mobile/test/demo_mode_test.dart::demo mode is off unless the build explicitly asks for it",
+]
+
+[[claim]]
+id = "balance-not-forfeited-on-closure"
+says = "Closing an account does not forfeit the wallet balance"
+copy = "closing it does not forfeit the balance"
+surface = "mobile/lib/features/account/self_exclusion_screen.dart"
+status = "unbacked"
+accepted_by = "Adaeze"
+review_by = "2027-03-01"
+note = """
+TRUE BUT UNASSERTED. ADR-010 Amendment 3 holds the balance rather than
+refunding it, so nothing forfeits it — but no test says so, and nothing
+would fail if a future change swept closed-account balances to revenue.
+
+Recorded as unbacked rather than quietly listed as backed. The test
+belongs with the escheatment work (docs/compliance/escheatment-policy.md
+§7), where none of six dependencies is built. Accepted until 2027-03-01
+because no real money has moved through Atlas; CI fails on that date so
+the acceptance expires rather than fades.
+"""
