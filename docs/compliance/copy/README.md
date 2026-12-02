@@ -71,9 +71,25 @@ Wherever a consumer can see a prize or an entry price:
 - **Nigeria only**, pending counsel Q7.2 on per-State scope.
 - Where a build is not a live offering — a demo, a screenshot, a press image — **it says so on the artefact itself**, not only in its accompanying text.
 
-## 5. Open
+## 5. Permitted exceptions
 
-- **Nigerian responsible-play helpline identifier.** Open since `week-2-checkpoint.md`. The published build currently lists GamCare, a UK charity, for Nigerian users. **Mine** (REVIEW-006 Condition 2).
-- `support@atlas.example` appears in `admin/src/app/(public)/responsible-play/page.tsx`. `.example` is reserved (RFC 2606) and undeliverable by design. Must not reach a consumer.
+Two, both mine, both narrow. The CI gate's error message says adding one is a compliance decision; these are the record of the two that were made.
+
+| Phrase | Why |
+|---|---|
+| `gambling-related harm` | Names the **harm**, never the product. A person looking for help searches for the word they know, and refusing to print it would make the duty-of-care copy unsearchable |
+| `gamble alert` | Proper noun of the Nigerian non-profit the self-exclusion screen refers users to. Banning `gamble` would make it impossible to name the organisation we are sending someone to, which inverts the purpose of the ban |
+
+**A caution about the second.** It is a licence to print two specific words in sequence, not a general softening. Mutation-tested: *"Atlas is not gambling"* in product copy still fails the gate, as it must — a denial uses the word.
+
+## 6. Closed
+
+- ~~**Nigerian responsible-play helpline identifier**, open since `week-2-checkpoint.md`.~~ **Closed 2026-12-02.** **Gamble Alert** — Nigerian independent non-profit for gambling-related harm; 24/7 helpline `+234 916 295 7989`, toll-free `+234 705 889 0073` / `+234 705 889 0074`; `gamblealert.org.ng`. Verified against the organisation's own site, not against secondary reporting. Now carried **inline in the mobile app**, because that app can reach no Atlas web page at all. **Re-verify quarterly** — a dead helpline printed to someone in distress is worse than no helpline, and no CI check can tell you a number stopped answering.
+- ~~`support@atlas.example` in the responsible-play page.~~ **Removed 2026-12-02.** Atlas has no support address and the domain is not yet bought (`bee.md` §4), so the page now says so rather than offering an undeliverable one.
+
+## 7. Open
+
+- **A second verified Nigerian resource.** One organisation is a single point of failure for a person seeking help. GamblePause (`gamblepause.com`) is a candidate but does not disclose who funds it; I will not list a support service of unknown backing to someone in distress without checking first. Mine.
+- **A support address for Atlas itself**, once a domain exists.
 
 — ⚖️ Adaeze

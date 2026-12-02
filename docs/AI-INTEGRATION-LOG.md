@@ -2458,6 +2458,28 @@ notes: |
   substitute an unverified Nigerian helpline — identifying it is mine and
   stays open.
 
+  ADDENDUM A, SAME DAY. Condition 2 closed rather than scheduled, because
+  leaving it open leaves a dead referral on a screen a distressed user
+  reads. Helpline identified: Gamble Alert, a Nigerian independent
+  non-profit, verified against gamblealert.org.ng rather than against the
+  secondary reporting that surfaced it, and carried INLINE in the app
+  because the app can reach no Atlas web page at all. A second candidate
+  (GamblePause) was checked and deliberately NOT listed — it does not
+  disclose who funds it, and a support service of unknown backing is not
+  something to hand someone in distress. Standing obligation added on me:
+  re-verify quarterly, since no CI check can tell you a phone number
+  stopped answering.
+
+  THE GATE BLOCKED THE SENTENCE THAT HELPS. The banned-terms check
+  refused to let me name "Gamble Alert", because `gamble` is on the list —
+  the ban working exactly as written and producing exactly the wrong
+  outcome. Exception recorded with reasoning, and mutation-tested to stay
+  narrow: "Atlas is not gambling" in product copy still fails, as it must.
+  The gate also flagged its own correct copy twice before the scrubber
+  handled both ways source splits a phrase (JSX line wrap; Dart adjacent
+  string literals). Recorded because it is the argument against trusting a
+  checker that has only ever been seen to pass.
+
   WHAT I WANT READ: REVIEW-006 §6. Four compliance judgements were made
   correctly at design time by people who were not asked to make them,
   including refusing to fake a completed purchase because it would assert

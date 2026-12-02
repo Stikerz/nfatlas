@@ -134,3 +134,25 @@ Two things I want on the record.
 That is a different project from the one that shipped a free-entry route with no post box.
 
 — ⚖️ Adaeze
+
+---
+
+## Addendum A — Condition 2 closed (2026-12-02)
+
+Condition 2 asked for the dead referral to stop and named the Nigerian helpline as mine. Both are now done, in the same sitting, because leaving a condition open on a screen a distressed user reads is not a thing to schedule.
+
+**The helpline.** **Gamble Alert** — a Nigerian independent non-profit for gambling-related harm, offering counselling, treatment referral and support for families. 24/7 helpline `+234 916 295 7989`, toll-free `+234 705 889 0073` / `+234 705 889 0074`, `gamblealert.org.ng`.
+
+Verified against the organisation's own site rather than against the secondary reporting that surfaced it. I checked a second candidate, GamblePause, and **did not list it**: it does not disclose who funds or runs it, and I will not send someone in distress to a support service of unknown backing without establishing that first. It stays open in the copy standard §7 — one organisation is a single point of failure for a person seeking help.
+
+**The referral.** The numbers are carried **inline in the app**, not behind a link, because the mobile app can reach no Atlas web page at all — that was the whole defect. The responsible-play page now leads with Gamble Alert; GamCare stays, demoted and honestly labelled as UK online resources rather than as the first thing a Nigerian user is offered.
+
+`support@atlas.example` is gone from the account-closure section. Atlas has no support address — the domain is not yet bought (`bee.md` §4) — so the page says so. A page that admits it has no address is worth more than one offering an address that bounces.
+
+**One new standing obligation: re-verify these numbers quarterly.** A helpline that has stopped answering is worse than no helpline, and nothing in CI can detect it. Recorded in the copy standard §6 against me.
+
+**And one thing the gate taught me.** The banned-terms check refused to let me name *Gamble Alert*, because `gamble` is on the list. That is the ban working exactly as written and producing exactly the wrong outcome — a rule meant to protect users blocking the sentence that helps one. The exception is recorded in the copy standard §5 with its reasoning, and I mutation-tested that it stays narrow: *"Atlas is not gambling"* in product copy still fails, as it must.
+
+The gate also flagged its own correct copy twice before the scrubber was right — once for JSX wrapping a phrase across lines, once for Dart splitting one across adjacent string literals. I am recording that because it is the argument against trusting a checker that has only ever been seen to pass.
+
+— ⚖️ Adaeze

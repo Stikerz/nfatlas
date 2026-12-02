@@ -59,6 +59,13 @@ BANNED = {
 # substring match on "gambling" alone would re-open the whole ban.
 ALLOWED_PHRASES = [
     "gambling-related harm",
+    # Proper noun of an independent Nigerian non-profit, carried in the
+    # self-exclusion screen and on the responsible-play page. Banning
+    # "gamble" would otherwise make it impossible to name the organisation
+    # a user in distress is being sent to, which inverts the purpose of
+    # the ban. Added 2026-12-02 by ⚖️ Adaeze — the tool says adding an
+    # exception is a compliance decision, and this is one.
+    "gamble alert",
 ]
 
 # Compliance prose quoting the ban, or naming the statute, is not consumer
@@ -70,20 +77,29 @@ COMMENT_PREFIXES = ("//", "///", "#", "*", "/*")
 def scrub_allowed(text: str) -> str:
     """Blank out the permitted phrases, preserving line structure.
 
-    Done over the WHOLE file rather than line by line, and tolerant of any
-    whitespace between the words, because markup wraps prose: in
-    `responsible-play/page.tsx` the phrase "gambling-related harm" is
-    split across two lines by JSX formatting. A per-line check reported it
-    as a violation on first run — the gate's own first finding was a false
-    positive, which is the argument for writing the test before trusting
-    the tool.
+    Done over the WHOLE file, and tolerant of the ways source wraps prose,
+    because an allowed phrase is routinely split by the language rather
+    than by the writer. Two real cases, both of which produced false
+    positives on first run:
 
-    Matched characters become spaces and newlines are kept, so reported
-    line numbers still point at the real line.
+      JSX  — `gambling-related\n harm` (page.tsx, line wrap)
+      Dart — `'gambling-related '\n          'harm.'` (adjacent literals)
+
+    So the separator permits whitespace and the string-delimiter and
+    concatenation characters that sit between adjacent fragments, and
+    nothing else. Matched characters become spaces while newlines are
+    kept, so reported line numbers still point at the real line.
+
+    The gate flagged its own correct copy twice before this was right,
+    which is the argument for mutation-testing a checker rather than
+    trusting a clean run.
     """
     scrubbed = text.lower()
     for phrase in ALLOWED_PHRASES:
-        pattern = r"\s+".join(re.escape(w) for w in phrase.split())
+        # Between words: whitespace, optionally crossing a string break
+        # such as `' <newline> '` or `" + "`.
+        gap = r"[\s]*(?:['\"+]+[\s]*)*"
+        pattern = gap.join(re.escape(w) for w in phrase.split())
         scrubbed = re.sub(
             pattern,
             lambda m: re.sub(r"[^\n]", " ", m.group(0)),
