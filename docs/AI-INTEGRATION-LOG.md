@@ -2493,6 +2493,63 @@ notes: |
 ---
 
 
+### 2026-12-02 — the claim rule is mechanised (REVIEW-006 Addendum B)
+
+```yaml
+---
+ts: 2026-12-02T15:00:00Z
+agent: atlas-compliance-risk (Adaeze)
+session: claude-code
+artefact:
+  - docs/compliance/claims.toml (new)
+  - tools/check_copy_claims.py (new) + .github/workflows/ci.yaml
+  - docs/compliance/reviews/REVIEW-006-public-demo-release.md (Addendum B)
+  - docs/compliance/copy/README.md (§3.1, §7)
+  - docs/risk-register.md (R-REG-08 mitigation 3 built; change log)
+operation: created + modified
+human_review:
+  reviewer: S1408661 (Founder / EL)
+  status: not-yet-reviewed
+notes: |
+  Closes R-REG-08 mitigation (3), open since 2026-11-24 and asked for in
+  three consecutive reviews. The claim rule has the worst record of
+  anything in this project — five instances in six weeks of copy
+  describing a control that did not exist, none caught by CI, every one
+  found by a human reading prose.
+
+  BOTH DIRECTIONS ARE CHECKED, and the second is the one nobody watches:
+  a test deleted in a refactor leaves the promise standing in the product
+  with nothing behind it, and no review is scheduled for that day.
+
+  ONE CLAIM REGISTERED AS UNBACKED, DELIBERATELY. "Closing it does not
+  forfeit the balance" is TRUE — ADR-010 Amendment 3 holds it — but
+  nothing asserts it and nothing would fail if a future change swept
+  closed-account balances to revenue. Accepted by me until 2027-03-01,
+  with CI failing on that date. An accepted gap should expire, not fade.
+
+  THE GATE'S OWN FIRST VERSION WAS WRONG and its own mutation test found
+  it: it accepted any occurrence of a cited test's name, so renaming
+  test_phase_a_does_not_block_reregistration left it green because the
+  old name also appears in the module docstring four hundred lines above.
+  A checker that passes after the thing it guards has gone is worse than
+  no checker — it converts absence of evidence into a green tick. Seven
+  mutations now cover it.
+
+  SECOND SUPPORT ORGANISATION STILL OPEN, and I closed nothing. ARGN has
+  a Nigerian chapter and a national toll-free helpline, reported in
+  ThisDay with named clinical participation from a Federal
+  neuro-psychiatric hospital — strong provenance. But the standard I
+  wrote yesterday says verified against the organisation's own site, not
+  secondary reporting; I could not find ARGN's own published number, and
+  the reported one is in letter form. I will not publish a guessed
+  numeric expansion of a helpline to someone in distress. The standard
+  binding its author the day after it was written is the correct outcome.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:

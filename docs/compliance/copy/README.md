@@ -56,7 +56,11 @@ A claim about a thing that does not exist is a misstatement to a consumer. It ne
 
 ## 3. Standing requirements
 
-1. **Every consumer-copy diff is reviewed by me.** Mechanised gate requested from 🧪 Murat (REVIEW-006 §7, Condition 3) — a CI check over consumer-facing source for §1's term list would catch the cheap half automatically. §2 cannot be mechanised and stays a human review.
+1. **Every consumer-copy diff is reviewed by me.** Two CI gates now carry the parts that can be carried:
+   - `tools/check_consumer_copy.py` — §1's banned terms across consumer-facing source.
+   - `tools/check_copy_claims.py` — §2's claim rule, against the registry at `docs/compliance/claims.toml`. It asserts that each registered claim's copy is still on its surface **and** that the tests cited as proof still exist.
+
+   **Neither tells you a claim is true.** The second checks that cited evidence exists, not that it is any good — a wrong test passes it. Human review stays the control; the gates stop the silent decay between reviews, which is how all five instances got in.
 2. **Influencer and partner contracts carry a copy-restriction clause** with liquidated damages, referencing this file.
 3. **Quarterly audit across every live channel**, including ones Atlas does not control — app-store listings, partner posts, press coverage repeating our words back.
 4. **Release notes and store listings are consumer copy.** REVIEW-006 found a public release published with no eligibility statement; release pages were not previously treated as in scope. They are now.
@@ -89,7 +93,11 @@ Two, both mine, both narrow. The CI gate's error message says adding one is a co
 
 ## 7. Open
 
-- **A second verified Nigerian resource.** One organisation is a single point of failure for a person seeking help. GamblePause (`gamblepause.com`) is a candidate but does not disclose who funds it; I will not list a support service of unknown backing to someone in distress without checking first. Mine.
+- **A second verified Nigerian resource.** One organisation is a single point of failure for a person seeking help. Two candidates examined 2026-12-02, **neither listed**:
+  - **Africa Responsible Gaming Network (ARGN)** — launched a Nigerian chapter with a national toll-free helpline, reported in *ThisDay* with named clinical participation from the Federal Neuro-Psychiatric Hospital, Yaba. Strong provenance. Blocked only on §6's own standard: I could not find ARGN's own published number, and the reported one is in letter form. **I will not publish a guessed numeric expansion of a helpline.** Next step: obtain the number from ARGN directly.
+  - **GamblePause** — its founder is publicly named in the same report, which answers the anonymity objection, but funding is still undisclosed.
+
+  Mine.
 - **A support address for Atlas itself**, once a domain exists.
 
 — ⚖️ Adaeze
