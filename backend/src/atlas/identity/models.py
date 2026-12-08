@@ -64,7 +64,12 @@ class OTP(Base):
             name="channel_enum",
         ),
         CheckConstraint(
-            "purpose IN ('registration', 'login_mfa')",
+            # 'password_reset' is a purpose the DATABASE allows and the
+            # public API does not. `schemas.OTPPurpose` deliberately omits
+            # it, so `POST /otps` — unauthenticated, takes a user_id —
+            # cannot mint one. Reset codes come only from
+            # `password_service.request_reset`. Migration 0015.
+            "purpose IN ('registration', 'login_mfa', 'password_reset')",
             name="purpose_enum",
         ),
     )
