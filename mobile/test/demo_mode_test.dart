@@ -136,6 +136,22 @@ void main() {
       );
     });
 
+    test('resetting a password is refused with a readable reason', () async {
+      // The sign-in screen now offers "Forgotten your password?" to every
+      // build, demo included. It must land somewhere that explains
+      // itself rather than on the generic "not part of the demo" 404.
+      await expectLater(
+        IdentityApi(_demoDio()).requestPasswordReset(email: demoEmail),
+        throwsA(
+          isA<DioException>().having(
+            (e) => (e.response?.data as Map)['detail']['message'] as String,
+            'message',
+            contains('Resetting a password is turned off'),
+          ),
+        ),
+      );
+    });
+
     test('closing the account is refused — a one-way door with no undo',
         () async {
       await expectLater(

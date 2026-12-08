@@ -120,3 +120,59 @@ belongs with the escheatment work (docs/compliance/escheatment-policy.md
 because no real money has moved through Atlas; CI fails on that date so
 the acceptance expires rather than fades.
 """
+
+[[claim]]
+id = "reset-does-not-reopen-a-closed-account"
+says = "Resetting a password cannot reopen a permanently closed account"
+copy = "there is no way for us to reopen it — not by support request, not later, not at all."
+surface = "mobile/lib/features/account/self_exclusion_screen.dart"
+status = "backed"
+evidence = [
+  "backend/tests/identity/test_password_reset.py::test_closed_account_is_refused_even_holding_a_valid_code",
+  "backend/tests/identity/test_password_reset.py::test_closed_account_is_accepted_and_sends_nothing",
+  "backend/tests/identity/test_password_reset.py::test_reset_never_changes_account_status",
+]
+note = """
+Registered the day password reset shipped (2026-12-08). The closure copy
+did not change, but a NEW PATH that writes password_hash now exists, and
+that is exactly the shape of REVIEW-005's takeover: a password-writing
+endpoint nobody had asked the self-exclusion question on.
+
+Two of the three tests exist because one guard was assumed to be enough
+last time. The request endpoint refuses to issue a code for a closed
+account, AND a code obtained before closure is refused afterwards.
+"""
+
+[[claim]]
+id = "reset-signs-you-out-everywhere"
+says = "Setting a new password revokes every existing session"
+copy = "Setting a new password signs you out on every device, including any you do not recognise."
+surface = "mobile/lib/features/identity/reset_password_screen.dart"
+status = "backed"
+evidence = [
+  "backend/tests/identity/test_password_reset.py::test_revokes_every_session_the_user_already_had",
+]
+note = """
+The promise that matters to someone whose account may already be in
+someone else's hands. Without it a reset locks the owner back in while
+leaving the intruder's session alive.
+"""
+
+[[claim]]
+id = "reset-reveals-nothing-about-an-address"
+says = "The reset flow does not disclose whether an email has an Atlas account"
+copy = "We will not say whether that address has an account."
+surface = "mobile/lib/features/identity/forgot_password_screen.dart"
+status = "backed"
+evidence = [
+  "backend/tests/identity/test_password_reset.py::test_unknown_email_is_accepted_and_sends_nothing",
+  "backend/tests/identity/test_password_reset.py::test_rate_limiting_does_not_leak_through_the_status_code",
+  "backend/tests/identity/test_password_reset.py::test_unknown_email_fails_the_same_way_as_a_wrong_code",
+]
+note = """
+A claim made TO THE USER, on screen, and therefore in scope for this
+registry like any other. The rate-limit test is the one worth keeping:
+the first version of any such endpoint leaks through its 429, which
+rebuilds the oracle out of the limiter.
+"""
+

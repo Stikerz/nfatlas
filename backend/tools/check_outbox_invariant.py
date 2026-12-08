@@ -68,6 +68,8 @@ ALLOWLIST: dict[str, str] = {
     "otp.verified": "No work follows; the audit row is the record",
     "otp.verification_failed": "Security signal for the audit trail; no consumer",
     "user.password_set": "No consumer today; revisit if a security-notification channel lands",
+    "user.password_reset_requested": "The code is dispatched inline, as otp.issued is, and the payload cannot carry it. As otp.issued",
+    "user.password_reset_completed": "No consumer today — but the FIRST candidate for one. A password change on a prize account is exactly what a security-notification channel should tell a user about, and the owner finding out is how a takeover gets caught. Revisit the moment that channel lands",
     "session.created": "Login is an audit fact, not a domain event",
     "session.revoked": "As session.created",
     "payment.intent_created": "An intent is not yet money; payment.confirmed carries the consequence",
