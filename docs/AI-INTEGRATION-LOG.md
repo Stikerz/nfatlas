@@ -2550,6 +2550,155 @@ notes: |
 ---
 
 
+### 2026-12-08 — password reset (FINDING-001 §5.2 closed)
+
+```yaml
+---
+ts: 2026-12-08T09:00:00Z
+agent: bmad-agent-dev (Amelia) with atlas-compliance-risk (Adaeze) review
+session: claude-code
+artefact:
+  - backend/src/atlas/identity/password_service.py
+  - backend/src/atlas/identity/{routes,schemas,models}.py
+  - backend/migrations/versions/20261208_0900_0015_otp_purpose_password_reset.py (new)
+  - backend/tests/identity/test_password_reset.py (new, 13 tests)
+  - mobile/lib/features/identity/{forgot_password,reset_password}_screen.dart (new)
+  - mobile/lib/features/identity/{sign_in_screen,identity_api}.dart
+  - mobile/lib/services/demo_backend.dart; mobile/test/*
+  - docs/compliance/reviews/REVIEW-007-password-reset.md (new)
+  - docs/compliance/claims.toml; docs/events.md; backend/tools/check_outbox_invariant.py
+  - FINDING-001 §8 (closed)
+operation: created + modified
+inputs:
+  - FINDING-001 §5.2; REVIEW-005 (set_password takeover); REVIEW-006 §4
+  - ADR-010 (irreversible self-exclusion); ADR-002; ADR-004
+human_review:
+  reviewer: S1408661 (Founder / EL) + Adaeze (compliance, done — REVIEW-007)
+  status: not-yet-reviewed
+notes: |
+  FINDING-001 §5.2 recommended reset in the same slice as sign-in. It was
+  not: the build stopped mid-scope when the set_password takeover
+  surfaced. Eight days later REVIEW-006 §4 found the other end of the same
+  gap — the sign-in screen told a stranded user to contact support, and
+  support has no published address. THE INTERIM COPY, WRITTEN IN GOOD
+  FAITH TO BE HONEST ABOUT A GAP, WAS ITSELF A FALSE CLAIM. Honesty about
+  a missing feature is not a substitute for the feature and is not
+  automatically true.
+
+  NON-DISCLOSURE IS THE DESIGN. Every outcome of the request endpoint is
+  202 — unknown address, closed account, no password set, rate limited.
+  The closed-account case is compliance, not security hygiene: answering
+  differently would disclose that a NAMED PERSON closed their account over
+  gambling-related harm, to anyone who could type their email.
+
+  THE RATE LIMITER IS THE TRAP MOST IMPLEMENTATIONS FALL INTO. otp_service
+  raises 429 on a second request inside a minute; surfacing it answers
+  "this address is registered" for any probed account — the enumeration
+  oracle rebuilt out of the limiter. Swallowed deliberately, with a test
+  that fails if anyone un-swallows it.
+
+  THE UI HOLDS THE SAME LINE. Screen 1.5 advances identically whatever is
+  typed, and says so: "We will not say whether that address has an
+  account." A server that protects a fact and an app that leaks it is one
+  system that leaks it.
+
+  ADR-010 GUARDED AT BOTH ENDS, because REVIEW-005 happened by assuming
+  one guard was enough: no code is issued for a closed account, and a code
+  obtained before closure is refused after it. Writes password_hash and
+  never status — covered by a hand-written test, because
+  check_status_writers.py CANNOT catch a status write inside
+  password_service: that module is already on its allowlist. Knowing where
+  your own gate is blind matters more than having the gate.
+
+  password_reset IS NOT IN THE PUBLIC OTPPurpose. POST /otps is
+  unauthenticated and takes a user_id, so anything that enum admits,
+  anyone holding an id can mint. The DB check constraint admits the wider
+  set, the schema the narrower one — and the constraint caught the
+  omission during the build rather than letting the insert through.
+
+  MUTATION-TESTED, not merely green: removing the closed-account check,
+  letting the 429 escape, dropping session revocation, and distinguishing
+  unknown-address from wrong-code each fail exactly the right test.
+
+  THREE CLAIMS REGISTERED in claims.toml. The gate built last week doing
+  the job it was built for, on the first change that came along: delete or
+  rename any of these tests and CI fails while the copy still promises.
+---
+```
+
+---
+
+
+### 2026-12-09 — payment payload minimisation (AMEND-005)
+
+```yaml
+---
+ts: 2026-12-09T10:00:00Z
+agent: atlas-devsecops (Tobi) with atlas-compliance-risk (Adaeze)
+session: claude-code
+artefact:
+  - backend/src/atlas/payment/providers/paystack.py
+  - backend/src/atlas/payment/providers/protocol.py
+  - backend/src/atlas/payment/providers/paystack_fixtures.py
+  - backend/tests/payment/test_payload_minimisation.py (new, 13 tests)
+  - backend/tests/payment/test_paystack_adapter.py (TestRedaction rewritten)
+  - _bmad-output/planning-artifacts/amendments/AMEND-005-*.md (new)
+operation: modified + created
+inputs:
+  - Founder question: is third-party payment right, and must we store all payment data
+  - ADR-008 §Interface, §Invariants; Paystack documented verify response
+human_review:
+  reviewer: S1408661 (Founder / EL); Winston (ADR change); Adaeze (control)
+  status: not-yet-reviewed
+notes: |
+  The question was whether Atlas must store payment data. It must not, and
+  it was about to store far more than anyone had decided to.
+
+  THE CONTRACT SAID ALLOWLIST; THE CODE WAS A DENYLIST. Five key names
+  stripped from whatever Paystack sent, the rest persisted to
+  payment_intents.raw_response — JSONB, indefinite, in every backup.
+  Against Paystack's DOCUMENTED verify response (not our stub) that keeps
+  card expiry, the cardholder's account name, issuing bank, the payer's
+  IP address, the full attempt log, and a second copy of the customer's
+  name, email and phone. Nothing in Atlas reads any of it: every service
+  decision comes off the typed dataclass fields.
+
+  WHY IT SURVIVED FIVE MONTHS, and the second reason is the uncomfortable
+  one. (1) The fixtures carry only the fields Atlas parses, so payload
+  tests agreed with the code by construction and never saw the fields the
+  filter missed. (2) TestRedaction asserted auth["bank"] == "Test Bank" —
+  it REQUIRED the issuing bank to be kept. The suite was pinning the leak
+  in place; removing it would have failed CI as a regression. A test that
+  looks like it protects something can be what holds a defect still.
+
+  POLARITY IS THE SUBSTANCE. A denylist filters a shape the VENDOR
+  controls — a field added on their deploy arrives in our database the
+  same day with nobody deciding it should. An allowlist fails closed.
+  Plus scalars-only, so widening a permitted key cannot smuggle a nested
+  payload through a name that looked safe.
+
+  MUTATION-TESTED FOUR WAYS, including one that correctly still passes:
+  allowlisting the nested `authorization` object changes nothing, because
+  the scalars guard holds it out independently. Defence in depth
+  demonstrated rather than claimed.
+
+  WHY IT MATTERS BEYOND TIDINESS: data never stored needs no retention
+  schedule, no access control, no DSAR handling, no breach assessment and
+  no line in an NDPA inventory. For a controller not yet registered with
+  the NDPC (bee.md §2), the cheapest inventory is the one that does not
+  exist. It also keeps the PCI posture honest — card data never touches
+  Atlas because checkout is hosted, and persisting expiry and cardholder
+  name on our side undercut that without anyone accepting the trade.
+
+  NO BACKFILL NEEDED: Paystack is in stub mode and there is no production
+  environment, so no real payload has ever been written. If that changes
+  before this ships, existing rows need scrubbing via a migration.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:

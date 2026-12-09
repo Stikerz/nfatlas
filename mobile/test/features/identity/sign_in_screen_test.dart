@@ -2,6 +2,7 @@ import 'package:atlas_mobile/design/atlas_theme.dart';
 import 'package:atlas_mobile/features/identity/identity_api.dart';
 import 'package:atlas_mobile/features/identity/identity_controller.dart';
 import 'package:atlas_mobile/features/identity/register_screen.dart';
+import 'package:atlas_mobile/features/identity/forgot_password_screen.dart';
 import 'package:atlas_mobile/features/identity/sign_in_screen.dart';
 import 'package:atlas_mobile/services/session_storage.dart';
 import 'package:dio/dio.dart';
@@ -180,14 +181,50 @@ void main() {
     expect(find.byType(SignInScreen), findsOneWidget);
   });
 
-  testWidgets('offers no password reset it cannot perform', (tester) async {
-    // Password reset does not exist (FINDING-001 §5.2). A "Forgot
-    // password?" link going nowhere would repeat the exact class of defect
-    // this screen was built to fix, so the copy says so plainly instead.
+  testWidgets('the password reset it offers actually goes somewhere',
+      (tester) async {
+    // Inverted 2026-12-08, when reset shipped (FINDING-001 §5.2). This
+    // test previously asserted the ABSENCE of a "Forgot password?" link,
+    // because offering one that went nowhere would have repeated the
+    // class of defect this screen was built to fix. Both halves still
+    // matter, so both are asserted: the link exists, AND it lands on a
+    // real screen rather than a dead end.
     await tester.pumpWidget(_host(_FakeIdentityApi()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Forgot password?'), findsNothing);
-    expect(find.textContaining('cannot reset it'), findsOneWidget);
+    expect(
+      find.textContaining('cannot reset it'),
+      findsNothing,
+      reason: 'the apology for a missing feature must go when it arrives',
+    );
+
+    final link = find.text('Forgotten your password?');
+    expect(link, findsOneWidget);
+
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ForgotPasswordScreen), findsOneWidget);
+    expect(find.text('Reset your password'), findsOneWidget);
+  });
+
+  testWidgets('carries the typed email into the reset flow', (tester) async {
+    // A user who typed their address, failed to sign in, and then asked
+    // for a reset should not type it a second time.
+    await tester.pumpWidget(_host(_FakeIdentityApi()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'ngozi@example.com');
+    await tester.pumpAndSettle();
+
+    final link = find.text('Forgotten your password?');
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ngozi@example.com'), findsOneWidget);
   });
 }

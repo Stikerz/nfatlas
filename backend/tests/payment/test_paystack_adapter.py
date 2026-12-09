@@ -228,8 +228,21 @@ class TestVerifyWebhook:
 
 
 class TestRedaction:
-    def test_authorization_code_is_stripped(self) -> None:
-        from atlas.payment.providers.paystack import _redact
+    """Rewritten 2026-12-09 when the denylist became an allowlist.
+
+    The previous version of this test asserted
+    `auth["bank"] == "Test Bank"` — it required the issuing bank to be
+    KEPT. The suite was pinning the leak in place: a change that stopped
+    storing the bank would have failed CI as a regression. Worth
+    remembering when a test looks like it is protecting something.
+
+    The whole-payload properties live in
+    `tests/payment/test_payload_minimisation.py`; this keeps the
+    adapter-level check that the authorization object does not survive.
+    """
+
+    def test_the_whole_authorization_object_is_dropped(self) -> None:
+        from atlas.payment.providers.paystack import _project
 
         payload = {
             "data": {
@@ -243,13 +256,12 @@ class TestRedaction:
                 },
             }
         }
-        redacted = _redact(payload)
-        auth = redacted["data"]["authorization"]
-        assert "authorization_code" not in auth
-        assert "bin" not in auth
-        assert "last4" not in auth
-        assert auth["channel"] == "card"
-        assert auth["bank"] == "Test Bank"
+
+        projected = _project(payload)
+
+        assert "authorization" not in projected["data"]
+        assert "Test Bank" not in str(projected)
+        assert projected["data"]["reference"] == "atlas-abc"
 
 
 class TestFeeSchedule:
