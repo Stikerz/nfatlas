@@ -12,9 +12,24 @@ is unchanged and swapping a vendor still means implementing this
 protocol.
 
 Note on `raw_response_redacted` / `raw_event_redacted`: adapters MUST
-strip authorization codes, card-number fragments, CVVs, and any field
-that could regenerate a PAN before returning. The redacted payload is
-what gets persisted to `payment_intents.raw_response` and — for
+return an ALLOWLIST projection — the handful of fields needed to
+identify, price and reconcile a transaction — not the vendor payload
+with known-bad keys removed.
+
+The difference is not stylistic. A denylist is a filter against a shape
+the VENDOR controls: a field added on their side arrives in our database
+the same day, with nobody deciding it should. The Paystack adapter ran a
+five-key denylist until 2026-12-09 and was persisting card expiry, the
+cardholder's bank and account name, the payer's IP address and the full
+attempt log — none of which anything in Atlas reads.
+
+Nothing in the service layer reads these blobs. Every decision comes off
+the typed fields on `PaymentResult` / `WebhookEvent`. The blob is
+reconciliation and dispute evidence, so keep what identifies and prices
+a transaction and drop the rest. What is never stored needs no retention
+policy, no access control, and no entry in a data inventory.
+
+The projection is persisted to `payment_intents.raw_response` and — for
 webhooks — passed to downstream handlers. See ADR-008 §Consequences.
 """
 

@@ -43,9 +43,71 @@ from atlas.payment.providers.protocol import (
 
 PAYSTACK_API_BASE = "https://api.paystack.co"
 _TIMEOUT = httpx.Timeout(10.0, connect=5.0)
-_REDACT_KEYS = frozenset(
-    {"authorization_code", "bin", "last4", "signature", "card_type"}
+# ── what we persist from a vendor payload ────────────────────────────────
+#
+# An ALLOWLIST, and the polarity is the whole point.
+#
+# This was a denylist until 2026-12-09: five key names stripped from
+# whatever Paystack sent, everything else kept. That is a filter against a
+# payload shape the VENDOR controls and can extend whenever it likes — a
+# new field ships on their side and lands in our database the same day,
+# with nobody deciding it should.
+#
+# What it was letting through, measured against Paystack's documented
+# verify response rather than against our own stub fixture: `exp_month`,
+# `exp_year`, `bank`, `account_name` (a real person's name), `brand`,
+# `country_code`, `reusable`, `ip_address` (personal data under NDPA, and
+# a location proxy), and the whole `log` of the payment attempt. The
+# protocol docstring already required adapters to strip "any field that
+# could regenerate a PAN"; card expiry is exactly that, and it was kept.
+#
+# NOTHING IN ATLAS READS THESE PAYLOADS. Every decision the service makes
+# comes off the typed `PaymentResult` / `WebhookEvent` fields. The raw
+# blob exists for reconciliation and dispute evidence, so it needs the
+# fields that identify and price a transaction and nothing else.
+_KEEP_TOP = frozenset({"event", "status", "message"})
+_KEEP_DATA = frozenset(
+    {
+        "id",            # vendor transaction id — the dispute handle
+        "reference",     # our reference; reconciliation key
+        "amount",
+        "currency",
+        "channel",       # 'card' | 'bank' | 'ussd' — not card data
+        "fees",
+        "status",
+        "paid_at",
+        "created_at",
+        "gateway_response",  # 'Successful' / 'Declined' — the stated reason
+    }
 )
+
+
+def _project(payload: Any) -> dict[str, Any]:
+    """Keep only the allowlisted scalars. Everything else is dropped.
+
+    Scalars only, deliberately: an allowlisted key whose value arrives as
+    an object or a list is dropped too. Without that, a vendor could
+    widen `customer` or `log` into a kept name and bring a nested payload
+    through a list of field names that looked safe.
+
+    Idempotent, and total — any shape in, a dict out.
+    """
+    if not isinstance(payload, dict):
+        return {}
+
+    out: dict[str, Any] = {
+        k: v
+        for k, v in payload.items()
+        if k in _KEEP_TOP and not isinstance(v, (dict, list))
+    }
+    data = payload.get("data")
+    if isinstance(data, dict):
+        out["data"] = {
+            k: v
+            for k, v in data.items()
+            if k in _KEEP_DATA and not isinstance(v, (dict, list))
+        }
+    return out
 
 
 def _reference_for(idempotency_key: str) -> str:
@@ -55,15 +117,6 @@ def _reference_for(idempotency_key: str) -> str:
 
 def _iso_now() -> str:
     return datetime.now(UTC).isoformat(timespec="microseconds")
-
-
-def _redact(payload: Any) -> Any:
-    """Deep-copy `payload` with sensitive keys stripped. Idempotent."""
-    if isinstance(payload, dict):
-        return {k: _redact(v) for k, v in payload.items() if k not in _REDACT_KEYS}
-    if isinstance(payload, list):
-        return [_redact(v) for v in payload]
-    return payload
 
 
 class PaystackAdapter:
@@ -113,7 +166,7 @@ class PaystackAdapter:
             checkout_url=data.get("authorization_url"),
             inline_token=data.get("access_code"),
             fee_minor=0,  # not known until charge.success webhook
-            raw_response_redacted=_redact(raw),
+            raw_response_redacted=_project(raw),
             created_at=_iso_now(),
         )
 
@@ -135,7 +188,7 @@ class PaystackAdapter:
             checkout_url=None,
             inline_token=None,
             fee_minor=int(data.get("fees") or 0),
-            raw_response_redacted=_redact(raw),
+            raw_response_redacted=_project(raw),
             created_at=_iso_now(),
         )
 
@@ -181,7 +234,7 @@ class PaystackAdapter:
             amount_minor=int(data.get("amount") or 0),
             currency=data.get("currency", "NGN"),
             fee_minor=int(data.get("fees") or 0),
-            raw_event_redacted=_redact(event_body),
+            raw_event_redacted=_project(event_body),
             verified_at=_iso_now(),
         )
 
