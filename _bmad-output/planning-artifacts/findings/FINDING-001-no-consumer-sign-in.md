@@ -79,3 +79,28 @@ It is the same family as the four defects Adaeze catalogued — something true o
 Put this at the front of the next build slice. It is small, it is unblocked, the backend already works, and it is the only thing currently on the board that would stop a real user from using the product after their first day.
 
 — 📋 John
+
+---
+
+## 8. Closed — 2026-12-08
+
+Both halves shipped.
+
+**Sign-in** landed 2026-11-30, in the same session this finding was written. **Password reset** landed 2026-12-08, eight days later rather than in the same slice as §5.2 recommended — the build stopped mid-scope when an unauthenticated account-takeover surfaced in `set_password` (REVIEW-005), and closing that came first.
+
+§2 said *"shipping sign-in without reset just moves the dead end one step later"*, and it did exactly that for eight days. In the meantime REVIEW-006 §4 found the other end of the same gap: the sign-in screen told a stranded user to contact support, and support had no published address. **The recovery route Atlas offered was a channel that did not exist** — which is the recurring defect of this project in its purest form, and it was introduced by my own interim copy here.
+
+What shipped:
+
+| | |
+|---|---|
+| `POST /api/v1/password-resets` | Always 202 — unknown address, closed account, no password yet, rate limited. One answer |
+| `POST /api/v1/password-resets/confirm` | One error, `password_reset_failed`, for every failure |
+| Screens 1.5 and 1.6 | Reachable from sign-in, carrying the typed email across |
+| Session revocation | Every live session dies on reset |
+| ADR-010 | Enforced at both ends — no code issued for a closed account, and a code issued before closure is refused after it |
+
+Thirteen integration tests, four of them mutation-verified. Three claims registered in `docs/compliance/claims.toml`, so if any of these tests is deleted or renamed, CI fails while the copy still makes the promise.
+
+**What §5.2 got right that I did not act on fast enough:** the OTP machinery did already exist, and reset took one sitting once it was started. The cost of the eight-day gap was not engineering effort. It was a product that told users to contact a support desk Atlas had not built.
+

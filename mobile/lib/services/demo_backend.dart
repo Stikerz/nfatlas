@@ -46,8 +46,9 @@ const demoPassword = 'AtlasDemo2026';
 ///    explanation. Atlas has no Paystack account and may not be able to
 ///    get one (`bee.md` §3.1), so a demo that completed a purchase would
 ///    assert the one thing least established about the business.
-///  - **Registration.** Returns 503. It needs an OTP delivered by email
-///    or SMS, and neither is built.
+///  - **Registration and password reset.** Both return 503. Each needs a
+///    one-time code delivered by email or SMS, and neither channel is
+///    built — transactional messaging is still a local development stub.
 ///  - **Account closure.** Returns 503, so nobody bricks the demo
 ///    account with a one-way door that has no undo.
 class DemoBackendAdapter implements HttpClientAdapter {
@@ -204,6 +205,16 @@ class DemoBackendAdapter implements HttpClientAdapter {
         'Creating an account is turned off in this demo build — it needs a '
         'code sent by email or text, and neither is connected yet. Sign in '
         'with the demo account instead.',
+      );
+    }
+
+    if (method == 'POST' &&
+        (path == '/api/v1/password-resets' ||
+            path == '/api/v1/password-resets/confirm')) {
+      return _blocked(
+        'Resetting a password is turned off in this demo build — it needs '
+        'a code sent by text, and text messages are not connected yet. '
+        'The demo account password is on the sign-in screen.',
       );
     }
 

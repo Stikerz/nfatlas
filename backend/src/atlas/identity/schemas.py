@@ -60,6 +60,18 @@ class PasswordSetRequest(BaseModel):
     password: str = Field(min_length=10, max_length=200)
 
 
+class PasswordResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: EmailStr
+
+
+class PasswordResetConfirmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6)
+    password: str = Field(min_length=10, max_length=200)
+
+
 class SessionCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     email: EmailStr

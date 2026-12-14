@@ -2550,6 +2550,85 @@ notes: |
 ---
 
 
+### 2026-12-08 — password reset (FINDING-001 §5.2 closed)
+
+```yaml
+---
+ts: 2026-12-08T09:00:00Z
+agent: bmad-agent-dev (Amelia) with atlas-compliance-risk (Adaeze) review
+session: claude-code
+artefact:
+  - backend/src/atlas/identity/password_service.py
+  - backend/src/atlas/identity/{routes,schemas,models}.py
+  - backend/migrations/versions/20261208_0900_0015_otp_purpose_password_reset.py (new)
+  - backend/tests/identity/test_password_reset.py (new, 13 tests)
+  - mobile/lib/features/identity/{forgot_password,reset_password}_screen.dart (new)
+  - mobile/lib/features/identity/{sign_in_screen,identity_api}.dart
+  - mobile/lib/services/demo_backend.dart; mobile/test/*
+  - docs/compliance/reviews/REVIEW-007-password-reset.md (new)
+  - docs/compliance/claims.toml; docs/events.md; backend/tools/check_outbox_invariant.py
+  - FINDING-001 §8 (closed)
+operation: created + modified
+inputs:
+  - FINDING-001 §5.2; REVIEW-005 (set_password takeover); REVIEW-006 §4
+  - ADR-010 (irreversible self-exclusion); ADR-002; ADR-004
+human_review:
+  reviewer: S1408661 (Founder / EL) + Adaeze (compliance, done — REVIEW-007)
+  status: not-yet-reviewed
+notes: |
+  FINDING-001 §5.2 recommended reset in the same slice as sign-in. It was
+  not: the build stopped mid-scope when the set_password takeover
+  surfaced. Eight days later REVIEW-006 §4 found the other end of the same
+  gap — the sign-in screen told a stranded user to contact support, and
+  support has no published address. THE INTERIM COPY, WRITTEN IN GOOD
+  FAITH TO BE HONEST ABOUT A GAP, WAS ITSELF A FALSE CLAIM. Honesty about
+  a missing feature is not a substitute for the feature and is not
+  automatically true.
+
+  NON-DISCLOSURE IS THE DESIGN. Every outcome of the request endpoint is
+  202 — unknown address, closed account, no password set, rate limited.
+  The closed-account case is compliance, not security hygiene: answering
+  differently would disclose that a NAMED PERSON closed their account over
+  gambling-related harm, to anyone who could type their email.
+
+  THE RATE LIMITER IS THE TRAP MOST IMPLEMENTATIONS FALL INTO. otp_service
+  raises 429 on a second request inside a minute; surfacing it answers
+  "this address is registered" for any probed account — the enumeration
+  oracle rebuilt out of the limiter. Swallowed deliberately, with a test
+  that fails if anyone un-swallows it.
+
+  THE UI HOLDS THE SAME LINE. Screen 1.5 advances identically whatever is
+  typed, and says so: "We will not say whether that address has an
+  account." A server that protects a fact and an app that leaks it is one
+  system that leaks it.
+
+  ADR-010 GUARDED AT BOTH ENDS, because REVIEW-005 happened by assuming
+  one guard was enough: no code is issued for a closed account, and a code
+  obtained before closure is refused after it. Writes password_hash and
+  never status — covered by a hand-written test, because
+  check_status_writers.py CANNOT catch a status write inside
+  password_service: that module is already on its allowlist. Knowing where
+  your own gate is blind matters more than having the gate.
+
+  password_reset IS NOT IN THE PUBLIC OTPPurpose. POST /otps is
+  unauthenticated and takes a user_id, so anything that enum admits,
+  anyone holding an id can mint. The DB check constraint admits the wider
+  set, the schema the narrower one — and the constraint caught the
+  omission during the build rather than letting the insert through.
+
+  MUTATION-TESTED, not merely green: removing the closed-account check,
+  letting the 429 escape, dropping session revocation, and distinguishing
+  unknown-address from wrong-code each fail exactly the right test.
+
+  THREE CLAIMS REGISTERED in claims.toml. The gate built last week doing
+  the job it was built for, on the first change that came along: delete or
+  rename any of these tests and CI fails while the copy still promises.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:

@@ -260,6 +260,8 @@ nobody dares touch.
 | `otp.verified` | `identity/otp_service.py:209` | No work follows. The audit row is the record |
 | `otp.verification_failed` | `identity/otp_service.py:228` | Security signal for the audit trail; no consumer |
 | `user.password_set` | `identity/password_service.py:77` | No consumer today. Revisit if a security-notification channel lands |
+| `user.password_reset_requested` | `identity/password_service.py` | The code is dispatched inline, as `otp.issued` is, and the payload cannot carry it (rule 4) |
+| `user.password_reset_completed` | `identity/password_service.py` | No consumer today — **and the first candidate for one.** A password change on a prize account is precisely what a security-notification channel should tell a user about, because the owner noticing is how an account takeover gets caught |
 | `session.created` | `identity/session_service.py:105` | Login is an audit fact, not a domain event |
 | `session.revoked` | `identity/session_service.py:133` | As above |
 | `payment.intent_created` | `payment/service.py:125` | Intent is not yet money. `payment.confirmed` carries the consequence |

@@ -28,6 +28,8 @@ from atlas.identity.schemas import (
     OTPIssueResponse,
     OTPVerifyRequest,
     OTPVerifyResponse,
+    PasswordResetConfirmRequest,
+    PasswordResetRequest,
     PasswordSetRequest,
     RegisterRequest,
     RegisterResponse,
@@ -46,6 +48,8 @@ _REGISTER = "POST /api/v1/users"
 _OTP_ISSUE = "POST /api/v1/otps"
 _OTP_VERIFY = "POST /api/v1/otps/verify"
 _PASSWORD_SET = "POST /api/v1/users/{id}/password"
+_PASSWORD_RESET_REQUEST = "POST /api/v1/password-resets"
+_PASSWORD_RESET_CONFIRM = "POST /api/v1/password-resets/confirm"
 _SESSION_CREATE = "POST /api/v1/sessions"
 _SELF_EXCLUDE = "POST /api/v1/users/me/self-exclude"
 
@@ -162,6 +166,88 @@ async def set_password(
 
     await password_service.set_password(db, user_id=user_id, plaintext=body.password)
     await idempotency.record(db, status_code=status.HTTP_204_NO_CONTENT, response_body={})
+    await db.commit()
+    return None
+
+
+@router.post(
+    "/password-resets",
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def request_password_reset(
+    body: PasswordResetRequest,
+    db: AsyncSession = Depends(get_session),
+    idempotency: IdempotencyGuard = Depends(
+        idempotency_guard(endpoint=_PASSWORD_RESET_REQUEST)
+    ),
+) -> dict[str, str]:
+    """Start a password reset. Always 202, whatever the address is.
+
+    FINDING-001 §5.2. Until this existed, a user who forgot their password
+    had no route back in: the app told them to contact support, and
+    REVIEW-006 §4 found support has no published address.
+
+    **The uniform response is the security property, not politeness.** A
+    reset endpoint that answers differently for a registered address hands
+    over a membership list for a prize platform, and answering differently
+    for a closed account discloses that a named person closed theirs over
+    gambling-related harm. Unknown address, closed account, no password
+    yet, rate limited: one answer.
+    """
+    accepted = {"status": "accepted"}
+    if idempotency.cached_response is not None:
+        return accepted
+
+    await password_service.request_reset(db, email=body.email)
+
+    await idempotency.record(
+        db, status_code=status.HTTP_202_ACCEPTED, response_body=accepted
+    )
+    await db.commit()
+    return accepted
+
+
+@router.post(
+    "/password-resets/confirm",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def confirm_password_reset(
+    body: PasswordResetConfirmRequest,
+    db: AsyncSession = Depends(get_session),
+    idempotency: IdempotencyGuard = Depends(
+        idempotency_guard(endpoint=_PASSWORD_RESET_CONFIRM)
+    ),
+) -> None:
+    """Spend a reset code. One error shape for every failure.
+
+    Re-checks what the request endpoint checked rather than treating a
+    valid code as proof the account is still resettable — an account can
+    be closed in between, and REVIEW-005's takeover existed because one
+    guard was assumed to be enough.
+    """
+    if idempotency.cached_response is not None:
+        return None
+
+    try:
+        await password_service.confirm_reset(
+            db, email=body.email, code=body.code, plaintext=body.password
+        )
+    except password_service.PasswordResetFailed as exc:
+        # Cache the 400 like the OTP-verify route does: a retry with the
+        # same key gets the same answer (ADR-004) rather than a second
+        # attempt at the limiter's expense. The failed OTP attempt the
+        # otp_service already recorded is kept by this commit.
+        await idempotency.record(
+            db,
+            status_code=exc.status_code,
+            response_body=exc.detail if isinstance(exc.detail, dict) else {},
+        )
+        await db.commit()
+        raise
+
+    await idempotency.record(
+        db, status_code=status.HTTP_204_NO_CONTENT, response_body={}
+    )
     await db.commit()
     return None
 

@@ -117,6 +117,36 @@ class IdentityApi {
     );
   }
 
+  /// Start a password reset. FINDING-001 §5.2.
+  ///
+  /// Returns nothing and throws only on transport failure. The server
+  /// answers 202 for an unknown address, a closed account, an account
+  /// with no password yet, and a rate-limited retry — all identical, so
+  /// that this endpoint cannot be used to ask whether an email is
+  /// registered. **The UI must not undo that**: do not branch on
+  /// anything here, and show one message whatever was typed.
+  Future<void> requestPasswordReset({required String email}) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/password-resets',
+      data: {'email': email},
+    );
+    _assertOk(response, expected: 202);
+  }
+
+  /// Spend a reset code. Every failure comes back as one 400
+  /// `password_reset_failed`, for the same reason.
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/password-resets/confirm',
+      data: {'email': email, 'code': code, 'password': password},
+    );
+    _assertOk(response, expected: 204);
+  }
+
   Future<void> logout() async {
     await _dio.post<void>('/api/v1/sessions/current/logout');
   }

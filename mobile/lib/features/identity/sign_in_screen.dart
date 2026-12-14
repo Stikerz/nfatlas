@@ -9,6 +9,7 @@ import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../services/demo_backend.dart';
 import '../home/home_screen.dart';
+import 'forgot_password_screen.dart';
 import 'identity_controller.dart';
 import 'register_screen.dart';
 
@@ -118,17 +119,27 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
 
               const SizedBox(height: AtlasSpace.s500),
-              // Honest about the gap rather than offering a dead link.
-              // Password reset is not built (FINDING-001 §5.2); a "Forgot
-              // password?" link that goes nowhere would repeat the exact
-              // defect this screen exists to fix.
+              // Built 2026-12-08, closing FINDING-001 §5.2. This said
+              // "contact support" until then — and REVIEW-006 §4 found
+              // that support has no published address, so the only
+              // recovery Atlas offered was a channel that did not exist.
+              //
+              // The typed email is carried across so a user who has
+              // already filled it in does not type it twice.
               Center(
-                child: Text(
-                  'Forgotten your password? Contact support — we cannot '
-                  'reset it in the app yet.',
-                  textAlign: TextAlign.center,
-                  style: AtlasType.bodySmall
-                      .copyWith(color: AtlasColors.textSecondary),
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ForgotPasswordScreen(initialEmail: _email),
+                    ),
+                  ),
+                  child: Text(
+                    'Forgotten your password?',
+                    style: AtlasType.bodySmall.copyWith(
+                      color: AtlasColors.brandPrimary,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
                 ),
               ),
 
