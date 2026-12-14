@@ -82,7 +82,11 @@ Paystack is Nigeria's main payment processor; it is how customers' money reaches
 
 **What we will eventually need from them:** a live account, the keys that let our software talk to theirs, a shared secret that lets us prove a payment notification genuinely came from Paystack and not from a fraudster, and a bank account for them to settle money into.
 
-**Backup worth scoping now:** Flutterwave or Moniepoint. The software was deliberately built so that swapping in a second payment company is a change, not a rebuild — but somebody still has to do it, and it is better to know in advance whether we will need to.
+**Backup worth scoping now:** Monnify (Moniepoint) is the strongest second candidate; Flutterwave and Squad are also reviewed. The software was deliberately built so swapping in a second payment company is a change, not a rebuild — but somebody still has to do it, and it is better to know in advance whether we will need to.
+
+> **Do not read this as a way around the licence.** In September 2026 the Lagos regulator and the Federation of State Gaming Regulators, covering 24 States, told *"banks, payment service providers, fintech companies, media organisations and digital advertising platforms"* to stop handling unlicensed gaming — and said they would pursue the operator, **its directors**, and any payment or advertising firm helping it. Three of the four candidates allow this category *with prior approval*, and approval means showing the licence. A processor with looser written terms is simply one with more to lose. Full comparison: [`research/payment-rail-options-2026-12-14.md`](_bmad-output/planning-artifacts/research/payment-rail-options-2026-12-14.md).
+
+**Ask all of them at once, now, before any licence money is spent.** The conversation is free. Discovering that no payment company will take this business is worth far more before ₦250m than after.
 
 ### 3.2 Apple App Store
 

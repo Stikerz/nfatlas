@@ -2699,6 +2699,80 @@ notes: |
 ---
 
 
+### 2026-12-14 — payment-rail review: the question reframed
+
+```yaml
+---
+ts: 2026-12-14T11:00:00Z
+agent: atlas-devsecops (Tobi) with atlas-compliance-risk (Adaeze)
+session: claude-code
+artefact:
+  - _bmad-output/planning-artifacts/research/payment-rail-options-2026-12-14.md (new)
+  - docs/risk-register.md (R-REG-11 monitoring signal; change log)
+  - legal/counsel-engagement-brief.md (Q7.2 extended)
+  - bee.md §3.1
+operation: created + modified
+inputs:
+  - Founder question: check Paystack competitors that could be a potential fit
+  - Published terms: Paystack (via bee.md), Monnify, Flutterwave, Squad
+  - LSLGA + FSGRN joint declaration, September 2026, as reported by InterGame,
+    TechEconomy and Dyutam
+human_review:
+  reviewer: S1408661 (Founder / EL)
+  status: not-yet-reviewed
+notes: |
+  Asked which processors might fit. The honest answer starts elsewhere.
+
+  THE FINDING THAT REFRAMES IT. In September 2026 the Lagos regulator and
+  the Federation of State Gaming Regulators of Nigeria — 24 member States
+  — jointly declared an operator unlicensed and called on "banks, payment
+  service providers, fintech companies, media organisations and digital
+  advertising platforms" to cease facilitating unlicensed gaming, saying
+  they would pursue the operator, ITS DIRECTORS, and any payment company,
+  advertising platform or influencer facilitating it.
+
+  So PROCESSOR SHOPPING DOES NOT ROUTE AROUND THE LICENCE. Paystack's
+  terms are not an idiosyncrasy to escape; every Nigerian rail is on
+  notice from 24 State regulators. A processor with laxer written terms
+  is one with more to lose.
+
+  TWO REGISTER CONSEQUENCES. R-REG-11 has carried "criminal exposure for
+  the sole director" as desk reasoning since November; a regulator has now
+  said it in public about a specific operator. And AMEND-001 §2.2's bar on
+  marketing spend, inferred from the statute, is independently confirmed —
+  the same notice names advertising platforms and influencers.
+
+  ONE FAVOURABLE SIGNAL, and it is the first good news R-REG-02 has had: a
+  federation of 24 State regulators acting jointly suggests a multi-State
+  path may exist rather than 24 separate applications. Added to counsel
+  Q7.2, asking whether joint ENFORCEMENT capability is matched by joint
+  LICENSING.
+
+  ON THE RAILS THEMSELVES: three of four are approval-gated rather than
+  prohibitive. Monnify is the only candidate that both gates the category
+  AND publicly claims to serve betting and gaming — terms that describe an
+  existing process rather than a view invented when asked. Flutterwave
+  CONTRADICTS ITSELF across its own two documents (prohibited list written
+  around "in-person" activity; terms pre-approving sports betting), which
+  is recorded rather than resolved, because reading harder will not settle
+  it. Squad is bank-owned: best counterparty, likeliest to decline.
+
+  VERIFICATION DISCIPLINE WORTH NOTING. A search summary attributed a
+  payment-rails directive to an LSLGA announcement about 59 illegal
+  operators; fetching that announcement showed it says nothing about
+  payment rails, and the summary had also blended in an INDIAN statute.
+  The real notice was found separately and quoted from reporting of it.
+  Two processor pages returned 403 and are cited as unverified.
+
+  RECOMMENDATION: keep Paystack primary, designate Monnify second,
+  approach all of them in writing NOW — before licence spend — and treat
+  a refusal to confirm approval in writing as the answer.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:
