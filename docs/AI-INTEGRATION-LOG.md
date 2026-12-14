@@ -2629,6 +2629,76 @@ notes: |
 ---
 
 
+### 2026-12-09 — payment payload minimisation (AMEND-005)
+
+```yaml
+---
+ts: 2026-12-09T10:00:00Z
+agent: atlas-devsecops (Tobi) with atlas-compliance-risk (Adaeze)
+session: claude-code
+artefact:
+  - backend/src/atlas/payment/providers/paystack.py
+  - backend/src/atlas/payment/providers/protocol.py
+  - backend/src/atlas/payment/providers/paystack_fixtures.py
+  - backend/tests/payment/test_payload_minimisation.py (new, 13 tests)
+  - backend/tests/payment/test_paystack_adapter.py (TestRedaction rewritten)
+  - _bmad-output/planning-artifacts/amendments/AMEND-005-*.md (new)
+operation: modified + created
+inputs:
+  - Founder question: is third-party payment right, and must we store all payment data
+  - ADR-008 §Interface, §Invariants; Paystack documented verify response
+human_review:
+  reviewer: S1408661 (Founder / EL); Winston (ADR change); Adaeze (control)
+  status: not-yet-reviewed
+notes: |
+  The question was whether Atlas must store payment data. It must not, and
+  it was about to store far more than anyone had decided to.
+
+  THE CONTRACT SAID ALLOWLIST; THE CODE WAS A DENYLIST. Five key names
+  stripped from whatever Paystack sent, the rest persisted to
+  payment_intents.raw_response — JSONB, indefinite, in every backup.
+  Against Paystack's DOCUMENTED verify response (not our stub) that keeps
+  card expiry, the cardholder's account name, issuing bank, the payer's
+  IP address, the full attempt log, and a second copy of the customer's
+  name, email and phone. Nothing in Atlas reads any of it: every service
+  decision comes off the typed dataclass fields.
+
+  WHY IT SURVIVED FIVE MONTHS, and the second reason is the uncomfortable
+  one. (1) The fixtures carry only the fields Atlas parses, so payload
+  tests agreed with the code by construction and never saw the fields the
+  filter missed. (2) TestRedaction asserted auth["bank"] == "Test Bank" —
+  it REQUIRED the issuing bank to be kept. The suite was pinning the leak
+  in place; removing it would have failed CI as a regression. A test that
+  looks like it protects something can be what holds a defect still.
+
+  POLARITY IS THE SUBSTANCE. A denylist filters a shape the VENDOR
+  controls — a field added on their deploy arrives in our database the
+  same day with nobody deciding it should. An allowlist fails closed.
+  Plus scalars-only, so widening a permitted key cannot smuggle a nested
+  payload through a name that looked safe.
+
+  MUTATION-TESTED FOUR WAYS, including one that correctly still passes:
+  allowlisting the nested `authorization` object changes nothing, because
+  the scalars guard holds it out independently. Defence in depth
+  demonstrated rather than claimed.
+
+  WHY IT MATTERS BEYOND TIDINESS: data never stored needs no retention
+  schedule, no access control, no DSAR handling, no breach assessment and
+  no line in an NDPA inventory. For a controller not yet registered with
+  the NDPC (bee.md §2), the cheapest inventory is the one that does not
+  exist. It also keeps the PCI posture honest — card data never touches
+  Atlas because checkout is hosted, and persisting expiry and cardholder
+  name on our side undercut that without anyone accepting the trade.
+
+  NO BACKFILL NEEDED: Paystack is in stub mode and there is no production
+  environment, so no real payload has ever been written. If that changes
+  before this ships, existing rows need scrubbing via a migration.
+---
+```
+
+---
+
+
 ## What's next
 
 Post-V0.5 items tracked in `v0.5-close.md`:
